@@ -3,15 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VMOS Cloud & Web TempMail Workspace</title>
+    <title>VMOS OTP Auto-Receiver</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & JetBrains Mono -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Tone.js for notification sound -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -26,13 +24,13 @@
         }
     </script>
     <style>
-        /* Custom Scrollbar for Cyberpunk Dark Mode */
+        /* Custom Scrollbar */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
         }
         ::-webkit-scrollbar-track {
-            background: #090d16;
+            background: #060b13;
         }
         ::-webkit-scrollbar-thumb {
             background: #1e293b;
@@ -41,631 +39,893 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #334155;
         }
-        .glass-panel {
-            background: rgba(15, 23, 42, 0.78);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
+        .glass-card {
+            background: rgba(13, 21, 34, 0.78);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 25px rgba(16, 185, 129, 0.25); }
+            50% { box-shadow: 0 0 45px rgba(16, 185, 129, 0.55); }
+        }
+        .otp-active-glow {
+            animation: pulseGlow 2s infinite;
         }
     </style>
 </head>
-<body class="bg-[#090d16] text-slate-100 min-h-screen lg:h-screen lg:overflow-hidden flex flex-col font-sans antialiased selection:bg-emerald-500 selection:text-slate-950">
+<body class="bg-[#060b13] text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-emerald-500 selection:text-slate-950">
 
-    <!-- Background Ambient Glow -->
+    <!-- Ambient Emerald & Cyan Glow -->
     <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
-        <div class="absolute -top-32 -left-32 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl"></div>
-        <div class="absolute top-1/2 -right-32 w-96 h-96 bg-blue-600/15 rounded-full blur-3xl"></div>
+        <div class="absolute -top-36 left-1/2 -translate-x-1/2 w-[550px] h-[350px] bg-emerald-500/12 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 right-0 w-96 h-96 bg-teal-600/10 rounded-full blur-3xl"></div>
     </div>
 
-    <!-- TOP COMMAND BAR -->
-    <header class="relative z-20 shrink-0 border-b border-slate-800/90 bg-[#090d16]/90 backdrop-blur-xl px-3 sm:px-6 py-2.5">
-        <div class="max-w-[1800px] mx-auto flex flex-wrap items-center justify-between gap-2.5">
-            
-            <!-- Brand Title -->
-            <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-500 flex items-center justify-center shadow-lg shadow-emerald-500/20">
-                    <i data-lucide="cpu" class="w-5 h-5 text-slate-950 stroke-[2.5]"></i>
+    <!-- HEADER -->
+    <header class="relative z-20 border-b border-slate-800/80 bg-[#060b13]/85 backdrop-blur-xl sticky top-0">
+        <div class="max-w-2xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+            <!-- Brand -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/25 shrink-0">
+                    <i data-lucide="shield-check" class="w-5 h-5 text-slate-950 stroke-[2.5]"></i>
                 </div>
                 <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">
-                            VMOS <span class="text-emerald-400">TempMail Hub</span>
-                        </h1>
-                        <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
-                            Live Web
-                        </span>
+                    <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight">
+                        VMOS <span class="text-emerald-400">OTP Auto-Receiver</span>
+                    </h1>
+                    <div class="flex items-center gap-1.5 mt-0.5">
+                        <span id="statusDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                        <span id="apiStatusText" class="text-[11px] font-medium text-slate-400">Đang khởi tạo API...</span>
                     </div>
-                    <p class="text-[11px] text-slate-400 hidden sm:block">Web Mail Tạm Tích Hợp & Trình Bắt OTP Siêu Tốc</p>
                 </div>
             </div>
 
-            <!-- Mobile View Switcher Tabs (Visible on < lg screens) -->
-            <div class="flex lg:hidden bg-slate-900 p-1 rounded-xl border border-slate-800 order-3 w-full sm:w-auto justify-center">
-                <button id="tabBtnMail" onclick="switchMobileTab('mail')" class="flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition-all flex items-center justify-center gap-1.5">
-                    <i data-lucide="globe" class="w-3.5 h-3.5"></i>
-                    Web Mail Tạm
-                </button>
-                <button id="tabBtnTools" onclick="switchMobileTab('tools')" class="flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all flex items-center justify-center gap-1.5">
-                    <i data-lucide="zap" class="w-3.5 h-3.5"></i>
-                    VMOS & Bắt OTP
-                </button>
-            </div>
-
-            <!-- VMOS Cloud Quick Action Buttons -->
-            <div class="flex items-center gap-2">
-                <button onclick="openVmosPopup()" title="Mở VMOS Cloud dạng cửa sổ nổi song song" 
-                        class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-xs font-bold transition-all cursor-pointer">
-                    <i data-lucide="picture-in-picture-2" class="w-4 h-4"></i>
-                    <span>Cửa sổ song song</span>
-                </button>
-
-                <a href="https://cloud.vmoscloud.com" target="_blank" rel="noopener noreferrer"
-                   class="group relative inline-flex items-center gap-2 px-4 sm:px-5 py-2 rounded-xl font-extrabold text-xs sm:text-sm text-white bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-600 shadow-lg shadow-blue-600/30 hover:shadow-cyan-500/40 hover:scale-[1.02] active:scale-[0.98] transition-all overflow-hidden">
-                    <span class="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/25 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700"></span>
-                    <i data-lucide="cloud" class="w-4 h-4 text-cyan-200"></i>
-                    <span>TRUY CẬP VMOS CLOUD</span>
-                    <i data-lucide="external-link" class="w-3.5 h-3.5 opacity-80"></i>
-                </a>
-            </div>
+            <!-- VMOS Cloud Direct Access Button -->
+            <a href="https://cloud.vmoscloud.com" target="_blank" rel="noopener noreferrer"
+               class="group relative inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm text-slate-950 bg-gradient-to-r from-emerald-400 via-teal-300 to-emerald-400 shadow-lg shadow-emerald-500/25 hover:shadow-emerald-400/50 hover:scale-[1.03] active:scale-[0.98] transition-all overflow-hidden shrink-0">
+                <span class="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700"></span>
+                <i data-lucide="rocket" class="w-4 h-4 stroke-[2.5]"></i>
+                <span>VMOS Cloud</span>
+                <i data-lucide="external-link" class="w-3.5 h-3.5 opacity-75"></i>
+            </a>
         </div>
     </header>
 
-    <!-- MAIN DUAL-VIEW WORKSPACE -->
-    <main class="relative z-10 flex-grow flex flex-col lg:flex-row max-w-[1800px] w-full mx-auto p-2.5 sm:p-4 gap-3.5 lg:overflow-hidden pb-20 lg:pb-4">
+    <!-- MAIN SINGLE-COLUMN WORKSPACE -->
+    <main class="relative z-10 flex-grow max-w-2xl w-full mx-auto px-4 py-5 space-y-5">
 
-        <!-- LEFT PANEL (65% on Desktop): EMBEDDED REAL TEMP MAIL WEB -->
-        <section id="panelMail" class="w-full lg:w-[65%] flex flex-col glass-panel border border-slate-800/90 rounded-2xl shadow-2xl overflow-hidden min-h-[72vh] lg:min-h-0">
-            
-            <!-- Web Mail Server Selector Toolbar -->
-            <div class="bg-slate-900/95 border-b border-slate-800 p-2.5 flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-1.5 overflow-x-auto max-w-full pb-1 sm:pb-0" id="serverTabs">
-                    <!-- Server buttons populated by JS -->
-                </div>
-
-                <div class="flex items-center gap-1.5 shrink-0 ml-auto">
-                    <button onclick="reloadIframe()" title="Tải lại trang Web Mail" 
-                            class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700/80 transition-colors cursor-pointer">
-                        <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+        <!-- 1. REAL TEMP EMAIL GENERATOR CARD -->
+        <section class="glass-card border border-slate-800/90 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-4">
+            <!-- Server Switcher & Quick Controls -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 bg-slate-950/90 p-1 rounded-xl border border-slate-800/90" id="providerSelector">
+                    <button onclick="switchProvider('mailtm')" data-provider="mailtm" class="provider-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer bg-emerald-500 text-slate-950">
+                        Mail.tm
                     </button>
-                    <a id="openExternalMailBtn" href="https://yopmail.com/wm" target="_blank" rel="noopener noreferrer"
-                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 text-xs font-bold transition-colors">
-                        <span>Mở Tab Mới</span>
-                        <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
-                    </a>
+                    <button onclick="switchProvider('mailgw')" data-provider="mailgw" class="provider-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer text-slate-400 hover:text-white">
+                        Mail.gw
+                    </button>
+                    <button onclick="switchProvider('1secmail')" data-provider="1secmail" class="provider-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer text-slate-400 hover:text-white">
+                        1SecMail
+                    </button>
                 </div>
+
+                <button onclick="createNewEmail(true)" id="newEmailBtn"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-slate-900 text-emerald-300 border border-slate-700/80 text-xs font-bold transition-all cursor-pointer">
+                    <i data-lucide="refresh-cw" id="newEmailIcon" class="w-3.5 h-3.5"></i>
+                    <span>Đổi Email Mới</span>
+                </button>
             </div>
 
-            <!-- Helpful Notice Banner -->
-            <div class="bg-slate-950/90 border-b border-slate-800/80 px-3.5 py-2 flex items-center justify-between gap-2 text-[11px] sm:text-xs text-slate-400">
-                <div class="flex items-center gap-2 truncate">
-                    <i data-lucide="info" class="w-3.5 h-3.5 text-cyan-400 shrink-0"></i>
-                    <span id="serverHintText" class="truncate">Đang hiển thị web mail thực tế. Nếu trang trắng do chặn nhúng, hãy chọn server khác hoặc bấm "Mở Tab Mới".</span>
+            <!-- Big Email Display Box -->
+            <div class="relative bg-slate-950/95 border border-emerald-500/30 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                <div class="min-w-0 flex-grow">
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-emerald-400/90 block mb-1">
+                        Địa chỉ Email Tạm Thật (Tự động nhận thư)
+                    </span>
+                    <div id="emailAddressDisplay" class="font-mono text-base sm:text-xl font-extrabold text-white truncate select-all">
+                        Đang tạo địa chỉ email...
+                    </div>
                 </div>
-                <span id="currentUrlBadge" class="hidden md:inline-block font-mono text-[11px] text-slate-500 shrink-0"></span>
-            </div>
 
-            <!-- Live Iframe Container -->
-            <div class="relative flex-grow bg-white w-full h-full min-h-[500px]">
-                <div id="iframeLoader" class="absolute inset-0 bg-slate-950 flex flex-col items-center justify-center z-10 transition-opacity duration-300">
-                    <div class="w-10 h-10 border-4 border-emerald-500/30 border-t-emerald-500 rounded-full animate-spin mb-3"></div>
-                    <p class="text-sm font-medium text-slate-300">Đang tải giao diện Web Mail tạm...</p>
-                </div>
-                <iframe id="tempMailFrame" 
-                        src="https://yopmail.com/wm" 
-                        class="w-full h-full border-0"
-                        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
-                        referrerpolicy="no-referrer"
-                        onload="hideIframeLoader()">
-                </iframe>
+                <button onclick="copyEmailAddress()" id="copyEmailBtn"
+                        class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition-all shrink-0 cursor-pointer">
+                    <i data-lucide="copy" class="w-4 h-4 stroke-[2.5]"></i>
+                    <span>Copy Email</span>
+                </button>
             </div>
         </section>
 
-        <!-- RIGHT PANEL (35% on Desktop): QUICK ALIAS GENERATOR + VMOS + SMART OTP EXTRACTOR -->
-        <aside id="panelTools" class="hidden lg:flex w-full lg:w-[35%] flex-col gap-3.5 lg:overflow-y-auto pr-0.5">
-            
-            <!-- CARD 1: QUICK ALIAS EMAIL GENERATOR (No-Signup Domains) -->
-            <div class="glass-panel border border-slate-800/90 rounded-2xl p-4 shadow-xl">
-                <div class="flex items-center justify-between mb-2.5">
-                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
-                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                        Tạo Nhanh Email (Không Cần ĐK)
+        <!-- 2. SMART AUTO-CHECK OTP CENTER -->
+        <section id="otpHeroCard" class="glass-card border border-slate-800/90 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-4 transition-all">
+            <!-- Polling Progress & Controls Header -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="relative flex h-2.5 w-2.5">
+                        <span id="pollingPing" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span id="pollingDot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
                     </span>
-                    <select id="aliasDomainSelect" onchange="generateQuickAlias()" 
-                            class="bg-slate-900 border border-slate-700 text-slate-200 text-xs font-mono rounded-lg px-2 py-1 focus:outline-none focus:border-emerald-500">
-                        <option value="@yopmail.com">@yopmail.com</option>
-                        <option value="@1secmail.com">@1secmail.com</option>
-                        <option value="@1secmail.org">@1secmail.org</option>
-                        <option value="@1secmail.net">@1secmail.net</option>
-                        <option value="@inboxbear.com">@inboxbear.com</option>
-                    </select>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-200">
+                        Auto Check OTP (<span id="countdownText" class="text-emerald-400 font-mono">3.0s</span>)
+                    </span>
                 </div>
 
-                <div class="flex items-center gap-2 bg-slate-950 border border-slate-800 rounded-xl p-2 pl-3">
-                    <input type="text" id="quickAliasInput" readonly 
-                           class="w-full bg-transparent font-mono text-sm font-bold text-white focus:outline-none select-all truncate">
-                    <button onclick="generateQuickAlias()" title="Đổi tên ngẫu nhiên" 
-                            class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors shrink-0 cursor-pointer">
-                        <i data-lucide="shuffle" class="w-4 h-4"></i>
+                <div class="flex items-center gap-1.5">
+                    <button onclick="checkInboxNow()" title="Kiểm tra hộp thư ngay lập tức"
+                            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition-colors cursor-pointer">
+                        <i data-lucide="search" class="w-3.5 h-3.5 text-emerald-400"></i>
+                        <span>Check Ngay</span>
                     </button>
-                    <button onclick="copyQuickAlias()" 
-                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-slate-950 font-extrabold text-xs transition-all shrink-0 cursor-pointer">
-                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                        <span>Copy</span>
+
+                    <button onclick="toggleAutoPolling()" id="togglePollingBtn"
+                            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 text-xs font-bold transition-colors cursor-pointer">
+                        <i data-lucide="pause" id="togglePollingIcon" class="w-3.5 h-3.5"></i>
+                        <span id="togglePollingText">Đang bật</span>
                     </button>
                 </div>
-                <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">
-                    Mẹo: Copy email trên dán vào <strong class="text-slate-200">VMOS Cloud</strong>, sau đó nhập tên trước dấu <code class="text-emerald-400">@</code> vào khung Yopmail bên trái để đọc thư ngay.
-                </p>
             </div>
 
-            <!-- CARD 2: SMART OTP EXTRACTOR & CLIPBOARD WATCHER -->
-            <div class="glass-panel border border-slate-800/90 rounded-2xl p-4 shadow-xl flex-grow flex flex-col justify-between gap-3">
-                <div>
-                    <div class="flex items-center justify-between gap-2 mb-3">
-                        <h2 class="text-sm font-extrabold text-white flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
-                            BỘ BẮT & GIẢI MÃ OTP TỰ ĐỘNG
-                        </h2>
+            <!-- 3-Second Visual Progress Bar -->
+            <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
+                <div id="pollingProgressBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-300 transition-all duration-100 ease-linear" style="width: 100%"></div>
+            </div>
 
-                        <!-- Auto-Watch Clipboard Toggle -->
-                        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none bg-slate-900 px-2.5 py-1 rounded-lg border border-slate-800">
-                            <input type="checkbox" id="autoWatchToggle" onchange="toggleClipboardWatcher()" class="sr-only peer">
-                            <div class="w-7 h-4 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all relative peer-checked:bg-emerald-500"></div>
-                            <span class="text-[11px] font-bold text-slate-300">Auto-Watch</span>
-                        </label>
-                    </div>
+            <!-- Giant OTP Code Display Box -->
+            <div class="bg-gradient-to-b from-slate-950 to-[#08121e] border border-slate-800 rounded-2xl p-5 text-center space-y-3">
+                <div class="flex items-center justify-center gap-2">
+                    <span id="otpBadgeStatus" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-400">
+                        Đang chờ thư chứa mã OTP từ VMOS...
+                    </span>
+                </div>
 
-                    <!-- Extracted OTP Display Box -->
-                    <div class="relative bg-gradient-to-br from-slate-950 via-[#0b1322] to-emerald-950/40 border border-emerald-500/40 rounded-xl p-3.5 mb-3 flex items-center justify-between gap-3">
-                        <div>
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 block mb-0.5">Mã OTP Mới Nhất</span>
-                            <div id="detectedOtpDisplay" class="font-mono text-2xl sm:text-3xl font-extrabold tracking-widest text-white select-all">
-                                ------
-                            </div>
-                        </div>
+                <div id="bigOtpCode" class="font-mono text-4xl sm:text-5xl font-black tracking-[0.2em] text-slate-600 select-all py-1 transition-all">
+                    ------
+                </div>
 
-                        <button onclick="copyLatestOtp()" id="copyOtpBtn"
-                                class="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition-all cursor-pointer">
-                            <i data-lucide="copy-check" class="w-4 h-4"></i>
-                            <span>Copy OTP</span>
+                <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                    <button onclick="copyDetectedOtp()" id="copyBigOtpBtn" disabled
+                            class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 hover:bg-emerald-400 active:bg-emerald-600 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 disabled:shadow-none transition-all cursor-pointer disabled:cursor-not-allowed">
+                        <i data-lucide="copy-check" class="w-4 h-4 stroke-[2.5]"></i>
+                        <span>COPY MÃ OTP</span>
+                    </button>
+
+                    <button onclick="testAudioAndNotification()" title="Bật âm thanh chuông báo & thông báo trình duyệt"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700 text-xs font-bold transition-colors cursor-pointer">
+                        <i data-lucide="volume-2" class="w-4 h-4 text-emerald-400"></i>
+                        <span>Test Chuông</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Optional Discord Webhook Auto-Forward Accordion -->
+            <div class="border-t border-slate-800/80 pt-3">
+                <button onclick="toggleWebhookPanel()" class="w-full flex items-center justify-between text-xs font-bold text-slate-400 hover:text-emerald-300 transition-colors cursor-pointer">
+                    <span class="flex items-center gap-2">
+                        <i data-lucide="send" class="w-3.5 h-3.5 text-emerald-400"></i>
+                        <span>Tự động gửi OTP qua Discord Webhook (Tùy chọn)</span>
+                        <span id="webhookActiveTag" class="hidden px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px]">Đã bật</span>
+                    </span>
+                    <i data-lucide="chevron-down" id="webhookChevron" class="w-4 h-4 transition-transform"></i>
+                </button>
+
+                <div id="webhookPanel" class="hidden mt-3 space-y-2.5 bg-slate-950/80 p-3.5 rounded-xl border border-slate-800/90">
+                    <p class="text-[11px] text-slate-400 leading-relaxed">
+                        Dán URL Discord Webhook của bạn vào bên dưới. Ngay khi bắt được mã OTP mới, hệ thống sẽ tự động bắn tin nhắn kèm mã OTP về kênh Discord của bạn.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="url" id="discordWebhookInput" placeholder="https://discord.com/api/webhooks/..."
+                               class="flex-grow bg-slate-900 border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none">
+                        <button onclick="saveWebhookUrl()"
+                                class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs transition-colors shrink-0 cursor-pointer">
+                            Lưu Webhook
                         </button>
                     </div>
-
-                    <!-- Paste / Auto-Scan Input Area -->
-                    <div class="space-y-2">
-                        <div class="flex items-center justify-between">
-                            <label for="otpPasteInput" class="text-xs font-semibold text-slate-300">
-                                Dán nội dung mail hoặc quét Clipboard:
-                            </label>
-                            <div class="flex items-center gap-1.5">
-                                <button onclick="clearPasteBox()" class="text-[11px] text-slate-400 hover:text-white px-2 py-0.5 rounded bg-slate-800/80">
-                                    Xóa
-                                </button>
-                                <button onclick="scanClipboardNow()" 
-                                        class="inline-flex items-center gap-1 text-[11px] font-bold text-cyan-300 hover:text-cyan-200 px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/30 transition-colors cursor-pointer">
-                                    <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i>
-                                    <span>Quét Clipboard</span>
-                                </button>
-                            </div>
-                        </div>
-
-                        <textarea id="otpPasteInput" rows="3" oninput="handleManualTextInput(this.value)"
-                                  placeholder="Copy toàn bộ nội dung thư từ Web Mail bên trái rồi dán vào đây (Ctrl+V), hệ thống sẽ tự động lọc ra mã OTP..."
-                                  class="w-full bg-slate-950/90 border border-slate-800 focus:border-cyan-500 rounded-xl p-3 text-xs text-slate-200 placeholder-slate-500 focus:outline-none resize-none transition-colors"></textarea>
-                    </div>
-                </div>
-
-                <!-- OTP History Log -->
-                <div class="pt-2 border-t border-slate-800/80">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                            <i data-lucide="history" class="w-3.5 h-3.5"></i>
-                            Lịch sử OTP đã bắt
-                        </span>
-                        <button onclick="clearOtpHistory()" class="text-[11px] text-slate-500 hover:text-slate-300">Xóa lịch sử</button>
-                    </div>
-                    <div id="otpHistoryList" class="space-y-1.5 max-h-28 overflow-y-auto pr-1">
-                        <p class="text-[11px] text-slate-500 italic text-center py-2">Chưa có mã OTP nào được lưu</p>
-                    </div>
                 </div>
             </div>
+        </section>
 
-            <!-- CARD 3: DIRECT VMOS CLOUD LAUNCHER CARD -->
-            <div class="bg-gradient-to-r from-blue-950/80 via-indigo-950/80 to-slate-900 border border-blue-500/30 rounded-2xl p-4 flex items-center justify-between gap-3">
-                <div>
-                    <h3 class="text-xs font-extrabold text-blue-300 uppercase tracking-wider">Sẵn sàng kích hoạt?</h3>
-                    <p class="text-[11px] text-slate-300 mt-0.5">Mở trang đăng ký/đăng nhập VMOS Cloud ngay.</p>
-                </div>
-                <a href="https://cloud.vmoscloud.com" target="_blank" rel="noopener noreferrer"
-                   class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-lg shadow-blue-600/30 transition-all">
-                    <span>Mở VMOS</span>
-                    <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                </a>
+        <!-- 3. INBOX MESSAGES LIST -->
+        <section class="glass-card border border-slate-800/90 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between">
+                <h2 class="text-sm font-extrabold text-white flex items-center gap-2">
+                    <i data-lucide="inbox" class="w-4 h-4 text-emerald-400"></i>
+                    <span>Hộp thư đến (<span id="inboxCount">0</span>)</span>
+                </h2>
+                <span class="text-[11px] text-slate-400">Bấm vào thư để xem chi tiết</span>
             </div>
-        </aside>
+
+            <div id="inboxList" class="space-y-2.5">
+                <!-- Empty State -->
+                <div class="border border-dashed border-slate-800 rounded-xl p-8 text-center space-y-2">
+                    <div class="w-10 h-10 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center mx-auto text-slate-500">
+                        <i data-lucide="mail-open" class="w-5 h-5"></i>
+                    </div>
+                    <p class="text-xs font-semibold text-slate-300">Hộp thư đang trống</p>
+                    <p class="text-[11px] text-slate-500 max-w-xs mx-auto">
+                        Copy địa chỉ email phía trên và dán vào trang đăng ký VMOS Cloud. Thư chứa mã OTP sẽ tự động hiện tại đây sau vài giây.
+                    </p>
+                </div>
+            </div>
+        </section>
     </main>
 
-    <!-- MOBILE FLOATING QUICK ACTION BAR -->
-    <div class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-slate-950/95 backdrop-blur-xl border-t border-slate-800 px-3 py-2 flex items-center justify-between gap-2">
-        <button onclick="copyLatestOtp()" class="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 font-mono text-xs font-extrabold">
-            <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
-            <span>OTP: <span id="mobileFloatingOtp">------</span></span>
-        </button>
-        <a href="https://cloud.vmoscloud.com" target="_blank" rel="noopener noreferrer"
-           class="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold text-xs shadow-lg">
-            <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
-            <span>VMOS Cloud</span>
-        </a>
+    <!-- EMAIL DETAIL MODAL -->
+    <div id="emailModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-[#0d1522] border border-slate-800 rounded-2xl max-w-xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="p-4 border-b border-slate-800 flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <h3 id="modalSubject" class="text-sm sm:text-base font-extrabold text-white truncate">Tiêu đề thư</h3>
+                    <p id="modalSender" class="text-xs text-emerald-400 font-mono mt-0.5 truncate">Từ: ...</p>
+                </div>
+                <button onclick="closeEmailModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div id="modalBody" class="p-4 overflow-y-auto text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-wrap break-words bg-slate-950/60 flex-grow">
+            </div>
+            <div class="p-3 border-t border-slate-800 flex justify-end">
+                <button onclick="closeEmailModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white cursor-pointer">
+                    Đóng
+                </button>
+            </div>
+        </div>
     </div>
 
-    <!-- TOAST NOTIFICATION CONTAINER -->
-    <div id="toastContainer" class="fixed top-16 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+    <!-- TOAST CONTAINER -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
     <script>
         // Initialize Lucide Icons
         lucide.createIcons();
 
-        // List of Real Temp Mail Web Providers
-        const MAIL_SERVERS = [
-            {
-                id: 'yopmail',
-                name: 'Yopmail (Nhanh)',
-                url: 'https://yopmail.com/wm',
-                hint: 'Hỗ trợ nhúng trực tiếp cực mượt! Nhập tên email bất kỳ (@yopmail.com) là đọc được thư ngay.'
-            },
-            {
-                id: '1secmail',
-                name: '1SecMail Web',
-                url: 'https://www.1secmail.com/',
-                hint: 'Trang web 1SecMail chính thức. Tự động cấp email ngẫu nhiên và hiển thị hộp thư bên dưới.'
-            },
-            {
-                id: 'tempmailo',
-                name: 'TempMailo',
-                url: 'https://tempmailo.com/',
-                hint: 'Giao diện hiện đại, nhiều tên miền đẹp. Nếu bị chặn khung nhúng, bấm nút "Mở Tab Mới".'
-            },
-            {
-                id: 'tempmailio',
-                name: 'Temp-Mail.io',
-                url: 'https://temp-mail.io/en',
-                hint: 'Cấp email siêu tốc. Hỗ trợ tốt việc nhận mã xác thực từ các dịch vụ Cloud.'
-            },
-            {
-                id: 'inboxes',
-                name: 'Inboxes.com',
-                url: 'https://inboxes.com/',
-                hint: 'Cho phép tạo nhiều hộp thư cùng lúc. Bấm "Mở Tab Mới" nếu trình duyệt chặn nhúng.'
-            }
-        ];
-
-        // State Management
+        // Application State
         const state = {
-            currentServer: MAIL_SERVERS[0],
+            provider: 'mailtm', // 'mailtm' | 'mailgw' | '1secmail'
+            email: '',
+            password: '',
+            token: '',
+            accountId: '',
+            messages: [],
+            processedMsgIds: new Set(),
             latestOtp: '',
-            otpHistory: [],
-            watchInterval: null,
-            lastClipboardText: ''
+            autoPolling: true,
+            pollIntervalMs: 3000,
+            countdownRemaining: 3000,
+            timerId: null,
+            titleBlinkTimer: null,
+            originalTitle: 'VMOS OTP Auto-Receiver',
+            webhookUrl: localStorage.getItem('vmos_discord_webhook') || ''
         };
 
-        // DOM References
+        // API Endpoints Config
+        const PROVIDERS = {
+            mailtm: { name: 'Mail.tm', baseUrl: 'https://api.mail.tm' },
+            mailgw: { name: 'Mail.gw', baseUrl: 'https://api.mail.gw' },
+            '1secmail': { name: '1SecMail', baseUrl: 'https://www.1secmail.com/api/v1/' }
+        };
+
+        // DOM Elements
         const els = {
-            serverTabs: document.getElementById('serverTabs'),
-            tempMailFrame: document.getElementById('tempMailFrame'),
-            iframeLoader: document.getElementById('iframeLoader'),
-            openExternalMailBtn: document.getElementById('openExternalMailBtn'),
-            serverHintText: document.getElementById('serverHintText'),
-            currentUrlBadge: document.getElementById('currentUrlBadge'),
-            quickAliasInput: document.getElementById('quickAliasInput'),
-            aliasDomainSelect: document.getElementById('aliasDomainSelect'),
-            detectedOtpDisplay: document.getElementById('detectedOtpDisplay'),
-            mobileFloatingOtp: document.getElementById('mobileFloatingOtp'),
-            otpPasteInput: document.getElementById('otpPasteInput'),
-            otpHistoryList: document.getElementById('otpHistoryList'),
-            autoWatchToggle: document.getElementById('autoWatchToggle'),
-            panelMail: document.getElementById('panelMail'),
-            panelTools: document.getElementById('panelTools'),
-            tabBtnMail: document.getElementById('tabBtnMail'),
-            tabBtnTools: document.getElementById('tabBtnTools'),
+            statusDot: document.getElementById('statusDot'),
+            apiStatusText: document.getElementById('apiStatusText'),
+            emailAddressDisplay: document.getElementById('emailAddressDisplay'),
+            newEmailIcon: document.getElementById('newEmailIcon'),
+            countdownText: document.getElementById('countdownText'),
+            pollingProgressBar: document.getElementById('pollingProgressBar'),
+            pollingPing: document.getElementById('pollingPing'),
+            pollingDot: document.getElementById('pollingDot'),
+            togglePollingBtn: document.getElementById('togglePollingBtn'),
+            togglePollingIcon: document.getElementById('togglePollingIcon'),
+            togglePollingText: document.getElementById('togglePollingText'),
+            otpHeroCard: document.getElementById('otpHeroCard'),
+            otpBadgeStatus: document.getElementById('otpBadgeStatus'),
+            bigOtpCode: document.getElementById('bigOtpCode'),
+            copyBigOtpBtn: document.getElementById('copyBigOtpBtn'),
+            inboxCount: document.getElementById('inboxCount'),
+            inboxList: document.getElementById('inboxList'),
+            discordWebhookInput: document.getElementById('discordWebhookInput'),
+            webhookActiveTag: document.getElementById('webhookActiveTag'),
+            emailModal: document.getElementById('emailModal'),
+            modalSubject: document.getElementById('modalSubject'),
+            modalSender: document.getElementById('modalSender'),
+            modalBody: document.getElementById('modalBody'),
             toastContainer: document.getElementById('toastContainer')
         };
 
-        // Render Server Switcher Buttons
-        function renderServerTabs() {
-            els.serverTabs.innerHTML = MAIL_SERVERS.map(srv => {
-                const isActive = srv.id === state.currentServer.id;
+        // Helper: Generate Random String
+        function randomString(len = 10) {
+            const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+            let res = 'vmos';
+            for (let i = 0; i < len - 4; i++) {
+                res += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return res;
+        }
+
+        // Update Connection Status UI
+        function setConnectionStatus(status, text) {
+            els.apiStatusText.textContent = text;
+            if (status === 'ok') {
+                els.statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+            } else if (status === 'loading') {
+                els.statusDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
+            } else {
+                els.statusDot.className = 'w-2 h-2 rounded-full bg-rose-500';
+            }
+        }
+
+        // Switch Provider Tab
+        function switchProvider(providerKey) {
+            state.provider = providerKey;
+            document.querySelectorAll('.provider-btn').forEach(btn => {
+                if (btn.dataset.provider === providerKey) {
+                    btn.className = 'provider-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer bg-emerald-500 text-slate-950';
+                } else {
+                    btn.className = 'provider-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer text-slate-400 hover:text-white';
+                }
+            });
+            createNewEmail(true);
+        }
+
+        // Reset OTP & Inbox State when creating new email
+        function resetInboxAndOtp() {
+            state.messages = [];
+            state.processedMsgIds.clear();
+            state.latestOtp = '';
+            stopTitleBlink();
+
+            els.bigOtpCode.textContent = '------';
+            els.bigOtpCode.className = 'font-mono text-4xl sm:text-5xl font-black tracking-[0.2em] text-slate-600 select-all py-1 transition-all';
+            els.otpBadgeStatus.textContent = 'Đang chờ thư chứa mã OTP từ VMOS...';
+            els.otpBadgeStatus.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-800 text-slate-400';
+            els.copyBigOtpBtn.disabled = true;
+            els.otpHeroCard.classList.remove('otp-active-glow', 'border-emerald-500/60');
+
+            renderInbox();
+        }
+
+        // 1. CREATE REAL TEMP EMAIL VIA API (With automatic fallback)
+        async function createNewEmail(manualTrigger = false) {
+            els.newEmailIcon.classList.add('animate-spin');
+            els.emailAddressDisplay.textContent = 'Đang khởi tạo email thật...';
+            setConnectionStatus('loading', `Đang kết nối ${PROVIDERS[state.provider].name}...`);
+            resetInboxAndOtp();
+
+            try {
+                if (state.provider === 'mailtm' || state.provider === 'mailgw') {
+                    await createMailTmOrGwAccount(state.provider);
+                } else {
+                    await create1SecMailAccount();
+                }
+
+                els.emailAddressDisplay.textContent = state.email;
+                setConnectionStatus('ok', `Đang hoạt động - ${PROVIDERS[state.provider].name}`);
+                if (manualTrigger) {
+                    showToast(`Đã tạo email mới: ${state.email}`, 'success');
+                }
+                // Trigger an immediate inbox check
+                state.countdownRemaining = state.pollIntervalMs;
+                checkInboxNow(true);
+            } catch (err) {
+                console.error('Lỗi tạo email:', err);
+                // Auto fallback to another provider if current fails
+                const fallbackOrder = ['mailtm', 'mailgw', '1secmail'];
+                const nextProvider = fallbackOrder.find(p => p !== state.provider);
+                setConnectionStatus('error', `Lỗi ${PROVIDERS[state.provider].name}, đang chuyển sang ${PROVIDERS[nextProvider].name}...`);
+                setTimeout(() => switchProvider(nextProvider), 800);
+            } finally {
+                els.newEmailIcon.classList.remove('animate-spin');
+            }
+        }
+
+        // Create account on Mail.tm or Mail.gw
+        async function createMailTmOrGwAccount(providerKey) {
+            const baseUrl = PROVIDERS[providerKey].baseUrl;
+            // Step 1: Fetch active domains
+            const domainRes = await fetch(`${baseUrl}/domains`);
+            if (!domainRes.ok) throw new Error('Không lấy được danh sách domain');
+            const domainData = await domainRes.json();
+            const domains = domainData['hydra:member'] || [];
+            if (!domains.length) throw new Error('Danh sách domain trống');
+
+            const activeDomain = domains[0].domain;
+            const username = randomString(11);
+            const email = `${username}@${activeDomain}`;
+            const password = randomString(14) + 'A1!';
+
+            // Step 2: Register Account
+            const accRes = await fetch(`${baseUrl}/accounts`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ address: email, password: password })
+            });
+            if (!accRes.ok) throw new Error('Không thể đăng ký tài khoản mail');
+            const accData = await accRes.json();
+
+            // Step 3: Get JWT Token
+            const tokenRes = await fetch(`${baseUrl}/token`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ address: email, password: password })
+            });
+            if (!tokenRes.ok) throw new Error('Không lấy được token');
+            const tokenData = await tokenRes.json();
+
+            state.email = email;
+            state.password = password;
+            state.accountId = accData.id;
+            state.token = tokenData.token;
+        }
+
+        // Create account on 1SecMail
+        async function create1SecMailAccount() {
+            const res = await fetch(`${PROVIDERS['1secmail'].baseUrl}?action=genRandomMailbox&count=1`);
+            if (!res.ok) throw new Error('Lỗi kết nối 1SecMail');
+            const list = await res.json();
+            if (!list || !list.length) throw new Error('Không nhận được email từ 1SecMail');
+
+            state.email = list[0];
+            state.token = '';
+            state.accountId = '';
+        }
+
+        // 2. POLL INBOX & FETCH FULL MESSAGE CONTENT
+        async function checkInboxNow(silent = false) {
+            if (!state.email) return;
+
+            try {
+                if (state.provider === 'mailtm' || state.provider === 'mailgw') {
+                    await pollMailTmOrGw();
+                } else {
+                    await poll1SecMail();
+                }
+                if (!silent) {
+                    showToast('Đã kiểm tra hộp thư mới nhất!', 'info');
+                }
+            } catch (err) {
+                console.warn('Lỗi kiểm tra hộp thư:', err);
+            }
+        }
+
+        async function pollMailTmOrGw() {
+            const baseUrl = PROVIDERS[state.provider].baseUrl;
+            const res = await fetch(`${baseUrl}/messages`, {
+                headers: { 'Authorization': `Bearer ${state.token}` }
+            });
+            if (!res.ok) return;
+            const data = await res.json();
+            const msgList = data['hydra:member'] || [];
+
+            for (const item of msgList) {
+                if (!state.processedMsgIds.has(item.id)) {
+                    // Fetch full message body
+                    const detailRes = await fetch(`${baseUrl}/messages/${item.id}`, {
+                        headers: { 'Authorization': `Bearer ${state.token}` }
+                    });
+                    if (detailRes.ok) {
+                        const detail = await detailRes.json();
+                        const fullMsg = {
+                            id: detail.id,
+                            from: detail.from?.address || 'Không rõ người gửi',
+                            subject: detail.subject || '(Không có tiêu đề)',
+                            date: detail.createdAt ? new Date(detail.createdAt).toLocaleTimeString('vi-VN') : 'Vừa xong',
+                            text: detail.text || stripHtml(Array.isArray(detail.html) ? detail.html.join('\n') : (detail.html || ''))
+                        };
+                        handleNewMessage(fullMsg);
+                    }
+                }
+            }
+        }
+
+        async function poll1SecMail() {
+            const [login, domain] = state.email.split('@');
+            const baseUrl = PROVIDERS['1secmail'].baseUrl;
+            const res = await fetch(`${baseUrl}?action=getMessages&login=${login}&domain=${domain}`);
+            if (!res.ok) return;
+            const msgList = await res.json();
+
+            for (const item of msgList) {
+                const msgId = String(item.id);
+                if (!state.processedMsgIds.has(msgId)) {
+                    const detailRes = await fetch(`${baseUrl}?action=readMessage&login=${login}&domain=${domain}&id=${item.id}`);
+                    if (detailRes.ok) {
+                        const detail = await detailRes.json();
+                        const fullMsg = {
+                            id: msgId,
+                            from: detail.from || 'Không rõ người gửi',
+                            subject: detail.subject || '(Không có tiêu đề)',
+                            date: detail.date ? detail.date.split(' ')[1] : 'Vừa xong',
+                            text: detail.textBody || stripHtml(detail.htmlBody || '')
+                        };
+                        handleNewMessage(fullMsg);
+                    }
+                }
+            }
+        }
+
+        function stripHtml(html) {
+            const tmp = document.createElement('div');
+            tmp.innerHTML = html;
+            return (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
+        }
+
+        // 3. SMART OTP EXTRACTION & TRIGGER ALERTS
+        function extractOtpCode(subject, body) {
+            const combined = `${subject} \n ${body}`;
+
+            // Priority 1: Keyword followed by 4-8 alphanumeric/numeric code (e.g., code: 123456, mã xác nhận là 849201)
+            const keywordRegex = /(?:otp|code|verification|verify|mã|xác nhận|xác thực|pin|passcode|vmos)[\s:is là\-]*([A-Z0-9]{4,8})\b/i;
+            const kwMatch = combined.match(keywordRegex);
+            if (kwMatch && kwMatch[1] && /\d/.test(kwMatch[1])) {
+                // Exclude common English words like "CODE", "MAIL", "VMOS"
+                if (!['CODE', 'MAIL', 'VMOS', 'CLOUD', 'YOUR', 'THIS'].includes(kwMatch[1].toUpperCase())) {
+                    return kwMatch[1];
+                }
+            }
+
+            // Priority 2: Standalone 6-digit number (Most common for VMOS Cloud)
+            const sixDigitMatch = combined.match(/\b(\d{6})\b/);
+            if (sixDigitMatch && sixDigitMatch[1]) {
+                return sixDigitMatch[1];
+            }
+
+            // Priority 3: Standalone 4 to 8 digit number (excluding years 2020-2030)
+            const digitMatches = [...combined.matchAll(/\b(\d{4,8})\b/g)]
+                .map(m => m[1])
+                .filter(num => !(num.length === 4 && Number(num) >= 2020 && Number(num) <= 2035));
+
+            return digitMatches.length > 0 ? digitMatches[0] : null;
+        }
+
+        function handleNewMessage(msg) {
+            state.processedMsgIds.add(msg.id);
+            state.messages.unshift(msg);
+            renderInbox();
+
+            const detectedOtp = extractOtpCode(msg.subject, msg.text);
+            if (detectedOtp) {
+                triggerOtpFound(detectedOtp, msg);
+            } else {
+                playTingSound();
+                showToast(`Có thư mới từ ${msg.from}`, 'info');
+            }
+        }
+
+        function triggerOtpFound(otp, msg) {
+            state.latestOtp = otp;
+
+            // Update Big OTP UI
+            els.bigOtpCode.textContent = otp;
+            els.bigOtpCode.className = 'font-mono text-4xl sm:text-5xl font-black tracking-[0.2em] text-emerald-400 select-all py-1 transition-all';
+            els.otpBadgeStatus.textContent = `Đã bắt được mã từ: ${msg.from}`;
+            els.otpBadgeStatus.className = 'px-3 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+            els.copyBigOtpBtn.disabled = false;
+            els.otpHeroCard.classList.add('otp-active-glow', 'border-emerald-500/60');
+
+            // Auto Copy to Clipboard (if browser allows)
+            try {
+                navigator.clipboard?.writeText(otp).catch(() => {});
+            } catch (e) {}
+
+            // Sound, Tab Blink, Desktop Notification & Webhook
+            playTingSound();
+            startTitleBlink(otp);
+            sendBrowserNotification(otp, msg.from);
+            forwardOtpToDiscord(otp, msg);
+
+            showToast(`🎉 ĐÃ NHẬN MÃ OTP: ${otp}`, 'success');
+        }
+
+        // 4. POLLING TIMER (3 SECONDS LOOP)
+        function startPollingLoop() {
+            if (state.timerId) clearInterval(state.timerId);
+            const step = 100; // update every 100ms for smooth progress bar
+
+            state.timerId = setInterval(() => {
+                if (!state.autoPolling) return;
+
+                state.countdownRemaining -= step;
+                if (state.countdownRemaining <= 0) {
+                    state.countdownRemaining = state.pollIntervalMs;
+                    checkInboxNow(true);
+                }
+
+                const pct = Math.max(0, (state.countdownRemaining / state.pollIntervalMs) * 100);
+                els.pollingProgressBar.style.width = `${pct}%`;
+                els.countdownText.textContent = `${(state.countdownRemaining / 1000).toFixed(1)}s`;
+            }, step);
+        }
+
+        function toggleAutoPolling() {
+            state.autoPolling = !state.autoPolling;
+            if (state.autoPolling) {
+                els.togglePollingText.textContent = 'Đang bật';
+                els.togglePollingIcon.setAttribute('data-lucide', 'pause');
+                els.togglePollingBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 text-xs font-bold transition-colors cursor-pointer';
+                els.pollingPing.classList.remove('hidden');
+                els.pollingDot.className = 'relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500';
+                showToast('Đã bật tự động check OTP mỗi 3 giây', 'success');
+            } else {
+                els.togglePollingText.textContent = 'Tạm dừng';
+                els.togglePollingIcon.setAttribute('data-lucide', 'play');
+                els.togglePollingBtn.className = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 border border-slate-700 text-xs font-bold transition-colors cursor-pointer';
+                els.pollingPing.classList.add('hidden');
+                els.pollingDot.className = 'relative inline-flex rounded-full h-2.5 w-2.5 bg-slate-500';
+                els.countdownText.textContent = 'Tắt';
+                showToast('Đã tạm dừng tự động check', 'info');
+            }
+            lucide.createIcons({ root: els.togglePollingBtn });
+        }
+
+        // 5. SOUND (WEB AUDIO API), TAB BLINK & BROWSER NOTIFICATION
+        function playTingSound() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AudioCtx();
+
+                // First bell tone (E6)
+                const osc1 = ctx.createOscillator();
+                const gain1 = ctx.createGain();
+                osc1.type = 'sine';
+                osc1.frequency.setValueAtTime(1318.51, ctx.currentTime);
+                gain1.gain.setValueAtTime(0.25, ctx.currentTime);
+                gain1.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+                osc1.connect(gain1);
+                gain1.connect(ctx.destination);
+                osc1.start(ctx.currentTime);
+                osc1.stop(ctx.currentTime + 0.35);
+
+                // Second higher bell tone (A6)
+                const osc2 = ctx.createOscillator();
+                const gain2 = ctx.createGain();
+                osc2.type = 'sine';
+                osc2.frequency.setValueAtTime(1760.00, ctx.currentTime + 0.14);
+                gain2.gain.setValueAtTime(0.25, ctx.currentTime + 0.14);
+                gain2.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.55);
+                osc2.connect(gain2);
+                gain2.connect(ctx.destination);
+                osc2.start(ctx.currentTime + 0.14);
+                osc2.stop(ctx.currentTime + 0.55);
+            } catch (e) {
+                console.warn('Audio blocked until interaction');
+            }
+        }
+
+        function testAudioAndNotification() {
+            playTingSound();
+            if ('Notification' in window && Notification.permission !== 'granted') {
+                Notification.requestPermission().then(perm => {
+                    if (perm === 'granted') {
+                        showToast('Đã bật chuông báo & thông báo nổi!', 'success');
+                    } else {
+                        showToast('Đã test chuông âm thanh Ting Ting!', 'info');
+                    }
+                });
+            } else {
+                showToast('Chuông âm thanh & thông báo đang hoạt động tốt!', 'success');
+            }
+        }
+
+        function startTitleBlink(otp) {
+            stopTitleBlink();
+            let toggle = false;
+            state.titleBlinkTimer = setInterval(() => {
+                document.title = toggle ? `[OTP: ${otp}] Đã có mã!` : `🔔 Mã xác nhận: ${otp}`;
+                toggle = !toggle;
+            }, 1000);
+        }
+
+        function stopTitleBlink() {
+            if (state.titleBlinkTimer) {
+                clearInterval(state.titleBlinkTimer);
+                state.titleBlinkTimer = null;
+            }
+            document.title = state.originalTitle;
+        }
+
+        // Stop blinking when user comes back to tab
+        window.addEventListener('focus', () => {
+            if (state.titleBlinkTimer) stopTitleBlink();
+        });
+
+        function sendBrowserNotification(otp, sender) {
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification(`Mã OTP VMOS: ${otp}`, {
+                    body: `Nhận từ ${sender} (${state.email}). Bấm để quay lại trang!`,
+                    icon: 'https://cloud.vmoscloud.com/favicon.ico'
+                });
+            }
+        }
+
+        // 6. DISCORD WEBHOOK AUTO-FORWARD
+        function toggleWebhookPanel() {
+            const panel = document.getElementById('webhookPanel');
+            const chevron = document.getElementById('webhookChevron');
+            panel.classList.toggle('hidden');
+            chevron.classList.toggle('rotate-180');
+        }
+
+        function saveWebhookUrl() {
+            const val = els.discordWebhookInput.value.trim();
+            state.webhookUrl = val;
+            localStorage.setItem('vmos_discord_webhook', val);
+            updateWebhookBadge();
+            if (val) {
+                showToast('Đã lưu Discord Webhook! OTP mới sẽ tự động gửi về Discord.', 'success');
+            } else {
+                showToast('Đã xóa cấu hình Discord Webhook.', 'info');
+            }
+        }
+
+        function updateWebhookBadge() {
+            if (state.webhookUrl) {
+                els.webhookActiveTag.classList.remove('hidden');
+                els.discordWebhookInput.value = state.webhookUrl;
+            } else {
+                els.webhookActiveTag.classList.add('hidden');
+            }
+        }
+
+        async function forwardOtpToDiscord(otp, msg) {
+            if (!state.webhookUrl) return;
+            try {
+                await fetch(state.webhookUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        username: 'VMOS OTP Auto-Receiver',
+                        embeds: [{
+                            title: `🔑 Mã OTP Mới: ${otp}`,
+                            color: 1096065, // Emerald Green
+                            fields: [
+                                { name: 'Email nhận', value: `\`${state.email}\``, inline: true },
+                                { name: 'Người gửi', value: msg.from, inline: true },
+                                { name: 'Tiêu đề', value: msg.subject, inline: false }
+                            ],
+                            timestamp: new Date().toISOString()
+                        }]
+                    })
+                });
+            } catch (e) {
+                console.warn('Không gửi được Discord Webhook:', e);
+            }
+        }
+
+        // 7. RENDER INBOX & MODAL
+        function renderInbox() {
+            els.inboxCount.textContent = state.messages.length;
+
+            if (state.messages.length === 0) {
+                els.inboxList.innerHTML = `
+                    <div class="border border-dashed border-slate-800 rounded-xl p-8 text-center space-y-2">
+                        <div class="w-10 h-10 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center mx-auto text-slate-500">
+                            <i data-lucide="mail-open" class="w-5 h-5"></i>
+                        </div>
+                        <p class="text-xs font-semibold text-slate-300">Hộp thư đang trống</p>
+                        <p class="text-[11px] text-slate-500 max-w-xs mx-auto">
+                            Copy địa chỉ email phía trên và dán vào trang đăng ký VMOS Cloud. Thư chứa mã OTP sẽ tự động hiện tại đây sau vài giây.
+                        </p>
+                    </div>
+                `;
+                lucide.createIcons({ root: els.inboxList });
+                return;
+            }
+
+            els.inboxList.innerHTML = state.messages.map((msg, idx) => {
+                const otp = extractOtpCode(msg.subject, msg.text);
                 return `
-                    <button onclick="selectServer('${srv.id}')"
-                            class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
-                                isActive 
-                                ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20' 
-                                : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700 hover:text-white'
-                            }">
-                        ${srv.name}
-                    </button>
+                    <div onclick="openEmailModal(${idx})"
+                         class="group bg-slate-950/90 hover:bg-slate-900 border border-slate-800/90 hover:border-emerald-500/40 rounded-xl p-3.5 transition-all cursor-pointer flex items-start justify-between gap-3">
+                        <div class="min-w-0 space-y-1">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-extrabold text-emerald-400 truncate">${escapeHtml(msg.from)}</span>
+                                <span class="text-[10px] font-mono text-slate-500 shrink-0">${msg.date}</span>
+                            </div>
+                            <p class="text-xs sm:text-sm font-bold text-white truncate group-hover:text-emerald-200 transition-colors">
+                                ${escapeHtml(msg.subject)}
+                            </p>
+                            <p class="text-[11px] text-slate-400 line-clamp-1">
+                                ${escapeHtml(msg.text)}
+                            </p>
+                        </div>
+                        ${otp ? `
+                            <span class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 font-mono text-xs font-extrabold text-emerald-300">
+                                OTP: ${otp}
+                            </span>
+                        ` : `
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-600 group-hover:text-emerald-400 shrink-0 mt-1"></i>
+                        `}
+                    </div>
                 `;
             }).join('');
+            lucide.createIcons({ root: els.inboxList });
         }
 
-        // Switch Embedded Web Mail Server
-        function selectServer(serverId) {
-            const server = MAIL_SERVERS.find(s => s.id === serverId);
-            if (!server) return;
-
-            state.currentServer = server;
-            renderServerTabs();
-
-            els.iframeLoader.classList.remove('opacity-0', 'pointer-events-none');
-            els.tempMailFrame.src = server.url;
-            els.openExternalMailBtn.href = server.url;
-            els.serverHintText.textContent = server.hint;
-            els.currentUrlBadge.textContent = server.url;
-
-            // Fallback timeout to hide loader even if iframe blocks load event
-            setTimeout(hideIframeLoader, 3500);
+        function openEmailModal(index) {
+            const msg = state.messages[index];
+            if (!msg) return;
+            els.modalSubject.textContent = msg.subject;
+            els.modalSender.textContent = `Từ: ${msg.from} • Lúc ${msg.date}`;
+            els.modalBody.textContent = msg.text;
+            els.emailModal.classList.remove('hidden');
         }
 
-        function hideIframeLoader() {
-            els.iframeLoader.classList.add('opacity-0', 'pointer-events-none');
+        function closeEmailModal() {
+            els.emailModal.classList.add('hidden');
         }
 
-        function reloadIframe() {
-            els.iframeLoader.classList.remove('opacity-0', 'pointer-events-none');
-            els.tempMailFrame.src = state.currentServer.url;
-            setTimeout(hideIframeLoader, 3000);
-            showToast('Đang tải lại trang Web Mail...', 'info');
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
         }
 
-        // Quick Alias Email Generator (For instant use without signup)
-        function generateQuickAlias() {
-            const prefixes = ['vmos', 'cloud', 'user', 'pro', 'sky', 'tech', 'vn'];
-            const prefix = prefixes[Math.floor(Math.random() * prefixes.length)];
-            const rand = Math.random().toString(36).substring(2, 8);
-            const domain = els.aliasDomainSelect.value;
-            els.quickAliasInput.value = `${prefix}${rand}${domain}`;
+        // 8. COPY HELPERS & TOAST NOTIFICATIONS
+        function copyEmailAddress() {
+            if (!state.email) return;
+            copyTextSafe(state.email, 'Đã sao chép địa chỉ Email!');
         }
 
-        function copyQuickAlias() {
-            const email = els.quickAliasInput.value;
-            copyToClipboard(email, `Đã sao chép email: ${email}`);
+        function copyDetectedOtp() {
+            if (!state.latestOtp) return;
+            copyTextSafe(state.latestOtp, `Đã sao chép mã OTP: ${state.latestOtp}`);
         }
 
-        // Open VMOS Cloud in a clean side-by-side Popup Window
-        function openVmosPopup() {
-            const width = 460;
-            const height = 740;
-            const left = window.screen.width - width - 30;
-            const top = 60;
-            window.open(
-                'https://cloud.vmoscloud.com',
-                'VMOSCloudWindow',
-                `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes`
-            );
-        }
-
-        // Smart OTP Regex Extractor (4 to 8 digits)
-        function extractOtpFromText(text) {
-            if (!text) return null;
-            const clean = text.replace(/<[^>]*>/g, ' ').trim();
-
-            // 1. Look for OTP near keywords (code, otp, mã, xác thực, verification, pin)
-            const keywordMatch = clean.match(/(?:otp|code|mã|xác thực|xác minh|verification|pin|passcode)[^\d]{0,20}(\d{4,8})\b/i);
-            if (keywordMatch && keywordMatch[1]) {
-                return keywordMatch[1];
-            }
-
-            // 2. Look for standalone 6-digit number (standard VMOS / Cloud OTP length)
-            const sixDigits = clean.match(/\b(\d{6})\b/);
-            if (sixDigits && sixDigits[1]) {
-                return sixDigits[1];
-            }
-
-            // 3. Look for any 4 to 8 digit number (excluding years like 2024-2029)
-            const allNumbers = [...clean.matchAll(/\b(\d{4,8})\b/g)]
-                .map(m => m[1])
-                .filter(n => !(n.length === 4 && n.startsWith('202')));
-
-            return allNumbers.length > 0 ? allNumbers[0] : null;
-        }
-
-        // Process text and update OTP state if found
-        function processTextForOtp(text, sourceLabel = 'Thủ công') {
-            const otp = extractOtpFromText(text);
-            if (otp && otp !== state.latestOtp) {
-                state.latestOtp = otp;
-                els.detectedOtpDisplay.textContent = otp;
-                els.mobileFloatingOtp.textContent = otp;
-
-                // Add to history
-                const timeStr = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-                state.otpHistory.unshift({ code: otp, time: timeStr, source: sourceLabel });
-                if (state.otpHistory.length > 10) state.otpHistory.pop();
-                renderOtpHistory();
-
-                playNotificationSound();
-                showToast(`🎉 Đã bắt được mã OTP: ${otp}`, 'success');
-                return true;
-            }
-            return false;
-        }
-
-        function handleManualTextInput(val) {
-            processTextForOtp(val, 'Dán nội dung');
-        }
-
-        function clearPasteBox() {
-            els.otpPasteInput.value = '';
-        }
-
-        // Read Clipboard on Button Click or Auto-Watch
-        async function scanClipboardNow(silent = false) {
-            try {
-                if (!navigator.clipboard || !navigator.clipboard.readText) {
-                    if (!silent) showToast('Trình duyệt chặn đọc tự động, hãy dán vào ô bên dưới (Ctrl+V).', 'warning');
-                    return;
-                }
-                const clipText = await navigator.clipboard.readText();
-                if (clipText && clipText !== state.lastClipboardText) {
-                    state.lastClipboardText = clipText;
-                    // Ignore if user just copied their own email address
-                    if (clipText.includes('@') && !/\d{4,8}/.test(clipText.split('@')[0])) return;
-
-                    const found = processTextForOtp(clipText, 'Clipboard');
-                    if (found) {
-                        els.otpPasteInput.value = clipText;
-                    } else if (!silent) {
-                        showToast('Không tìm thấy mã OTP trong Clipboard hiện tại.', 'info');
-                    }
-                } else if (!silent) {
-                    showToast('Clipboard chưa có nội dung mới.', 'info');
-                }
-            } catch (err) {
-                if (!silent) {
-                    showToast('Vui lòng cấp quyền Clipboard hoặc dán trực tiếp vào ô văn bản!', 'warning');
-                }
-            }
-        }
-
-        function toggleClipboardWatcher() {
-            if (els.autoWatchToggle.checked) {
-                scanClipboardNow(false);
-                state.watchInterval = setInterval(() => scanClipboardNow(true), 2000);
-                showToast('Đã bật tự động theo dõi Clipboard mỗi 2 giây!', 'success');
-            } else {
-                clearInterval(state.watchInterval);
-                showToast('Đã tắt theo dõi Clipboard tự động.', 'info');
-            }
-        }
-
-        // Render OTP History
-        function renderOtpHistory() {
-            if (state.otpHistory.length === 0) {
-                els.otpHistoryList.innerHTML = `<p class="text-[11px] text-slate-500 italic text-center py-2">Chưa có mã OTP nào được lưu</p>`;
-                return;
-            }
-
-            els.otpHistoryList.innerHTML = state.otpHistory.map(item => `
-                <div onclick="copyToClipboard('${item.code}', 'Đã chép lại OTP: ${item.code}')" 
-                     class="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-950/90 hover:bg-slate-800 border border-slate-800/90 cursor-pointer transition-colors">
-                    <div class="flex items-center gap-2">
-                        <span class="font-mono text-sm font-extrabold text-emerald-400">${item.code}</span>
-                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">${item.source}</span>
-                    </div>
-                    <div class="flex items-center gap-2 text-[11px] text-slate-500 font-mono">
-                        <span>${item.time}</span>
-                        <i data-lucide="copy" class="w-3 h-3 text-slate-400"></i>
-                    </div>
-                </div>
-            `).join('');
-            lucide.createIcons({ root: els.otpHistoryList });
-        }
-
-        function clearOtpHistory() {
-            state.otpHistory = [];
-            state.latestOtp = '';
-            els.detectedOtpDisplay.textContent = '------';
-            els.mobileFloatingOtp.textContent = '------';
-            renderOtpHistory();
-        }
-
-        function copyLatestOtp() {
-            if (!state.latestOtp) {
-                showToast('Chưa có mã OTP nào để sao chép!', 'warning');
-                return;
-            }
-            copyToClipboard(state.latestOtp, `Đã sao chép mã OTP: ${state.latestOtp}`);
-        }
-
-        // Mobile Tab Navigation
-        function switchMobileTab(tab) {
-            if (tab === 'mail') {
-                els.panelMail.classList.remove('hidden');
-                els.panelTools.classList.add('hidden');
-                els.panelTools.classList.remove('flex');
-
-                els.tabBtnMail.className = 'flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition-all flex items-center justify-center gap-1.5';
-                els.tabBtnTools.className = 'flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all flex items-center justify-center gap-1.5';
-            } else {
-                els.panelMail.classList.add('hidden');
-                els.panelTools.classList.remove('hidden');
-                els.panelTools.classList.add('flex');
-
-                els.tabBtnTools.className = 'flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition-all flex items-center justify-center gap-1.5';
-                els.tabBtnMail.className = 'flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all flex items-center justify-center gap-1.5';
-            }
-        }
-
-        // Cross-browser Copy Helper (iFrame safe)
-        function copyToClipboard(text, message) {
-            const textarea = document.createElement('textarea');
-            textarea.value = text;
-            textarea.style.position = 'fixed';
-            textarea.style.left = '-9999px';
-            document.body.appendChild(textarea);
-            textarea.select();
+        function copyTextSafe(text, successMsg) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
             try {
                 document.execCommand('copy');
-                showToast(message, 'success');
-            } catch (err) {
+                showToast(successMsg, 'success');
+            } catch (e) {
                 showToast('Không thể sao chép tự động!', 'warning');
             }
-            document.body.removeChild(textarea);
+            document.body.removeChild(ta);
         }
 
-        // Pleasant Ting! Sound Effect with Tone.js
-        function playNotificationSound() {
-            try {
-                if (typeof Tone !== 'undefined') {
-                    const synth = new Tone.Synth({
-                        oscillator: { type: 'sine' },
-                        envelope: { attack: 0.01, decay: 0.2, sustain: 0.1, release: 0.4 }
-                    }).toDestination();
-                    synth.volume.value = -5;
-                    synth.triggerAttackRelease('E6', '16n');
-                }
-            } catch (e) {
-                // Ignore audio block if user hasn't interacted yet
-            }
-        }
-
-        // Toast Notification Helper
-        function showToast(msg, type = 'info') {
+        function showToast(message, type = 'info') {
             const toast = document.createElement('div');
-            const styles = {
-                success: 'bg-emerald-950/95 border-emerald-500/80 text-emerald-200',
-                info: 'bg-slate-900/95 border-cyan-500/60 text-slate-200',
-                warning: 'bg-amber-950/95 border-amber-500/80 text-amber-200'
+            const colors = {
+                success: 'bg-emerald-950/95 border-emerald-500 text-emerald-200',
+                info: 'bg-slate-900/95 border-teal-500/60 text-slate-200',
+                warning: 'bg-amber-950/95 border-amber-500 text-amber-200'
             };
             const icons = {
                 success: 'check-circle-2',
                 info: 'info',
-                warning: 'alert-circle'
+                warning: 'alert-triangle'
             };
 
-            toast.className = `pointer-events-auto flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border shadow-2xl backdrop-blur-md text-xs font-semibold transform transition-all duration-300 translate-x-4 opacity-0 ${styles[type]}`;
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-2xl backdrop-blur-md text-xs font-bold transform transition-all duration-300 translate-y-3 opacity-0 ${colors[type]}`;
             toast.innerHTML = `
                 <i data-lucide="${icons[type]}" class="w-4 h-4 shrink-0"></i>
-                <span>${msg}</span>
+                <span>${message}</span>
             `;
 
             els.toastContainer.appendChild(toast);
             lucide.createIcons({ root: toast });
 
             requestAnimationFrame(() => {
-                toast.classList.remove('translate-x-4', 'opacity-0');
+                toast.classList.remove('translate-y-3', 'opacity-0');
             });
 
             setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-x-4');
+                toast.classList.add('opacity-0', 'translate-y-3');
                 setTimeout(() => toast.remove(), 300);
-            }, 3200);
+            }, 3000);
         }
 
-        // Initialize Workspace on Load
+        // Boot Application
         window.addEventListener('DOMContentLoaded', () => {
-            renderServerTabs();
-            selectServer('yopmail');
-            generateQuickAlias();
+            updateWebhookBadge();
+            createNewEmail(false);
+            startPollingLoop();
         });
     </script>
 </body>
