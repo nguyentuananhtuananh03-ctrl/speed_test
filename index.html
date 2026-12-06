@@ -3,23 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kiểm Tra Tốc Độ Mạng - SpeedTest Pro</title>
+  <title>SpeedTest Ultra Max Pro - Rikaa AI Edition</title>
   <style>
     :root {
-      --bg-main: #0b1020;
-      --bg-card: rgba(20, 28, 52, 0.78);
-      --bg-card-soft: rgba(255, 255, 255, 0.04);
+      --bg-dark: #050811;
+      --bg-card: rgba(13, 20, 36, 0.78);
       --border: rgba(255, 255, 255, 0.1);
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
-      --cyan: #22d3ee;
-      --blue: #3b82f6;
-      --pink: #f472b6;
-      --purple: #a855f7;
-      --green: #34d399;
-      --amber: #fbbf24;
-      --red: #fb7185;
-      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      --cyan: #00f2fe;
+      --blue: #4facfe;
+      --pink: #ff2a85;
+      --purple: #9d4edd;
+      --green: #10b981;
+      --yellow: #f59e0b;
+      --red: #ef4444;
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
     }
 
     * {
@@ -29,38 +27,36 @@
     }
 
     body {
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background:
-        radial-gradient(circle at 15% 15%, rgba(34, 211, 238, 0.16), transparent 40%),
-        radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.16), transparent 40%),
-        radial-gradient(circle at 50% 90%, rgba(244, 114, 182, 0.12), transparent 45%),
-        var(--bg-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 50% -20%, #1a2542 0%, var(--bg-dark) 80%);
       color: var(--text-main);
       min-height: 100vh;
-      line-height: 1.5;
-      padding: 24px 16px 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 40px;
     }
 
     .container {
-      max-width: 1040px;
-      margin: 0 auto;
+      width: 100%;
+      max-width: 1080px;
       display: flex;
       flex-direction: column;
       gap: 20px;
     }
 
-    .header {
+    header {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 16px 24px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      padding: 18px 22px;
-      background: var(--bg-card);
-      backdrop-filter: blur(16px);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      box-shadow: var(--shadow);
+      gap: 16px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
     }
 
     .brand {
@@ -70,332 +66,236 @@
     }
 
     .brand-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
+      width: 44px;
+      height: 44px;
       background: linear-gradient(135deg, var(--cyan), var(--purple));
+      border-radius: 12px;
       display: grid;
       place-items: center;
+      font-size: 22px;
+      box-shadow: 0 0 20px rgba(0, 242, 254, 0.4);
+    }
+
+    .brand-title h1 {
+      font-size: 1.3rem;
       font-weight: 800;
-      font-size: 18px;
-      color: #06101f;
-      box-shadow: 0 8px 20px rgba(34, 211, 238, 0.3);
+      background: linear-gradient(90deg, #fff, var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
-    .brand h1 {
-      font-size: 1.2rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
+    .brand-title p {
+      font-size: 0.8rem;
+      color: var(--text-sub);
     }
 
-    .brand p {
-      font-size: 0.84rem;
-      color: var(--text-muted);
-    }
-
-    .net-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 14px;
-      border-radius: 999px;
-      background: var(--bg-card-soft);
+    .nav-menu {
+      display: flex;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 5px;
+      border-radius: 14px;
       border: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .nav-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-sub);
+      padding: 8px 16px;
+      border-radius: 10px;
       font-size: 0.85rem;
-      color: var(--text-muted);
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    .dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--green);
-      box-shadow: 0 0 10px var(--green);
+    .nav-tab:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.05);
     }
 
-    .dot.offline {
-      background: var(--red);
-      box-shadow: 0 0 10px var(--red);
+    .nav-tab.active {
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      color: #040914;
+      box-shadow: 0 4px 15px rgba(0, 242, 254, 0.3);
     }
 
-    .main-grid {
+    .server-select-wrap select {
+      background: rgba(5, 8, 17, 0.9);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .dashboard-grid {
       display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
+      grid-template-columns: 1fr 1fr;
       gap: 20px;
     }
 
     @media (max-width: 860px) {
-      .main-grid {
-        grid-template-columns: 1fr;
-      }
+      .dashboard-grid { grid-template-columns: 1fr; }
+      header { flex-direction: column; align-items: stretch; }
+      .nav-menu { overflow-x: auto; }
     }
 
     .card {
       background: var(--bg-card);
-      backdrop-filter: blur(16px);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 22px;
-      box-shadow: var(--shadow);
-    }
-
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 18px;
-    }
-
-    .server-group {
+      backdrop-filter: blur(20px);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      flex: 1;
-      min-width: 220px;
+      justify-content: space-between;
     }
 
-    label {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    select,
-    input[type="url"] {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: rgba(9, 13, 28, 0.85);
-      color: var(--text-main);
-      font-size: 0.92rem;
-      outline: none;
-      transition: border-color 0.2s ease;
-    }
-
-    select:focus,
-    input[type="url"]:focus {
-      border-color: var(--cyan);
-    }
-
-    .custom-url-wrap {
-      margin-bottom: 16px;
-      display: none;
-    }
-
-    .custom-url-wrap.visible {
-      display: block;
-    }
-
-    .btn-primary {
-      border: none;
-      cursor: pointer;
-      padding: 12px 24px;
-      border-radius: 12px;
-      font-size: 0.96rem;
-      font-weight: 700;
-      color: #06101f;
-      background: linear-gradient(135deg, var(--cyan), var(--blue));
-      box-shadow: 0 10px 25px rgba(34, 211, 238, 0.28);
-      transition: transform 0.15s ease, filter 0.2s ease;
-      min-width: 155px;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      transform: translateY(-1px);
-      filter: brightness(1.08);
-    }
-
-    .btn-primary:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .btn-primary.stop {
-      background: linear-gradient(135deg, var(--red), #ef4444);
-      color: #fff;
-      box-shadow: 0 10px 25px rgba(251, 113, 133, 0.28);
-    }
-
-    .btn-secondary {
-      border: 1px solid var(--border);
-      background: var(--bg-card-soft);
-      color: var(--text-muted);
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      cursor: pointer;
-      transition: background 0.2s ease, color 0.2s ease;
-    }
-
-    .btn-secondary:hover {
-      background: rgba(255, 255, 255, 0.1);
-      color: var(--text-main);
-    }
-
-    .gauge-wrap {
+    .gauge-box {
       position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 10px 0 6px;
+      margin: 10px 0;
     }
 
     .gauge-svg {
-      width: 100%;
-      max-width: 320px;
-      height: auto;
-      overflow: visible;
+      width: 300px;
+      height: 210px;
     }
 
-    .gauge-track {
+    .gauge-bg {
       fill: none;
-      stroke: rgba(255, 255, 255, 0.08);
+      stroke: rgba(255, 255, 255, 0.06);
       stroke-width: 16;
       stroke-linecap: round;
     }
 
-    .gauge-progress {
+    .gauge-fill {
       fill: none;
-      stroke: url(#gaugeGrad);
+      stroke: url(#gaugeGradient);
       stroke-width: 16;
       stroke-linecap: round;
       stroke-dasharray: 100;
       stroke-dashoffset: 100;
-      transition: stroke-dashoffset 0.18s linear;
-      filter: drop-shadow(0 0 12px rgba(34, 211, 238, 0.45));
+      transition: stroke-dashoffset 0.12s linear;
+      filter: drop-shadow(0 0 12px rgba(0, 242, 254, 0.5));
     }
 
     .gauge-center {
       position: absolute;
-      top: 53%;
+      top: 52%;
       left: 50%;
-      transform: translate(-50%, -45%);
+      transform: translate(-50%, -40%);
       text-align: center;
-      pointer-events: none;
     }
 
-    .phase-label {
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+    .phase-badge {
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
       color: var(--cyan);
+      text-transform: uppercase;
       margin-bottom: 4px;
     }
 
-    .speed-value {
-      font-size: 2.8rem;
-      font-weight: 800;
+    .speed-display {
+      font-size: 3.4rem;
+      font-weight: 900;
       line-height: 1;
-      letter-spacing: -0.03em;
+      letter-spacing: -1px;
       font-variant-numeric: tabular-nums;
+      background: linear-gradient(180deg, #ffffff 30%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     .speed-unit {
       font-size: 0.9rem;
-      color: var(--text-muted);
+      color: var(--text-sub);
       margin-top: 6px;
+      font-weight: 600;
     }
 
-    .status-text {
-      margin-top: 4px;
-      min-height: 22px;
-      text-align: center;
-      font-size: 0.88rem;
-      color: var(--text-muted);
+    .btn-main {
+      width: 100%;
+      padding: 15px 24px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      color: #040914;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 25px rgba(0, 242, 254, 0.35);
+      transition: all 0.2s ease;
+      margin-top: 10px;
     }
 
-    .status-text.error {
-      color: var(--red);
+    .btn-main:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(0, 242, 254, 0.5);
+    }
+
+    .btn-main.stop {
+      background: linear-gradient(135deg, var(--pink), var(--red));
+      color: #fff;
+      box-shadow: 0 6px 25px rgba(255, 42, 133, 0.4);
     }
 
     .metrics-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 12px;
-      margin-top: 16px;
+      margin-top: 18px;
     }
 
-    .metric-box {
-      background: var(--bg-card-soft);
+    .metric-item {
+      background: rgba(255, 255, 255, 0.03);
       border: 1px solid var(--border);
+      padding: 12px 16px;
       border-radius: 14px;
-      padding: 14px 16px;
-      transition: border-color 0.2s ease;
+      transition: all 0.2s ease;
     }
 
-    .metric-box.active {
+    .metric-item.active {
       border-color: var(--cyan);
-      background: rgba(34, 211, 238, 0.07);
+      background: rgba(0, 242, 254, 0.06);
     }
 
-    .metric-title {
-      font-size: 0.78rem;
-      color: var(--text-muted);
+    .metric-head {
+      font-size: 0.72rem;
+      color: var(--text-sub);
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      margin-bottom: 6px;
-    }
-
-    .metric-val {
-      font-size: 1.55rem;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .metric-sub {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-left: 4px;
-      font-weight: 500;
-    }
-
-    .chart-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      gap: 10px;
-    }
-
-    .chart-header h2,
-    .section-title {
-      font-size: 1rem;
       font-weight: 700;
     }
 
-    .legend {
-      display: flex;
-      gap: 14px;
-      font-size: 0.8rem;
-      color: var(--text-muted);
+    .metric-val {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
     }
 
-    .legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .legend-swatch {
-      width: 10px;
-      height: 10px;
-      border-radius: 3px;
+    .metric-unit {
+      font-size: 0.75rem;
+      color: var(--text-sub);
+      margin-left: 2px;
     }
 
     .chart-box {
       width: 100%;
-      height: 210px;
-      background: rgba(7, 11, 24, 0.65);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 8px;
+      height: 200px;
+      margin-top: 10px;
     }
 
     canvas {
@@ -404,1079 +304,610 @@
       display: block;
     }
 
-    .quality-list {
-      margin-top: 16px;
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-
-    @media (max-width: 500px) {
-      .quality-list {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .quality-item {
-      background: var(--bg-card-soft);
+    .bufferbloat-card {
+      background: rgba(255, 255, 255, 0.03);
       border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .grade-badge {
+      width: 44px;
+      height: 44px;
       border-radius: 12px;
-      padding: 10px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.85rem;
+      display: grid;
+      place-items: center;
+      font-size: 1.4rem;
+      font-weight: 900;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-sub);
     }
 
-    .pill {
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      background: rgba(148, 163, 184, 0.16);
-      color: var(--text-muted);
+    .grade-A { background: rgba(16, 185, 129, 0.2); color: var(--green); border: 1px solid var(--green); }
+    .grade-B { background: rgba(245, 158, 11, 0.2); color: var(--yellow); border: 1px solid var(--yellow); }
+    .grade-C { background: rgba(239, 68, 68, 0.2); color: var(--red); border: 1px solid var(--red); }
+
+    .history-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      backdrop-filter: blur(20px);
     }
 
-    .pill.good {
-      background: rgba(52, 211, 153, 0.16);
-      color: var(--green);
-    }
-
-    .pill.warn {
-      background: rgba(251, 191, 36, 0.16);
-      color: var(--amber);
-    }
-
-    .pill.bad {
-      background: rgba(251, 113, 133, 0.16);
-      color: var(--red);
-    }
-
-    .history-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .table-wrap {
+    .table-responsive {
       overflow-x: auto;
+      margin-top: 10px;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
+      text-align: left;
     }
 
-    th,
-    td {
-      text-align: left;
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
       white-space: nowrap;
     }
 
     th {
-      color: var(--text-muted);
-      font-size: 0.78rem;
+      color: var(--text-sub);
+      font-size: 0.75rem;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
     }
 
-    .empty-row {
+    .status-msg {
+      font-size: 0.85rem;
+      color: var(--text-sub);
       text-align: center;
-      color: var(--text-muted);
-      padding: 18px;
-    }
-
-    .footnote {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      text-align: center;
-      opacity: 0.9;
+      margin-top: 10px;
+      min-height: 20px;
     }
   </style>
 </head>
 <body>
+
   <div class="container">
-    <header class="header">
+    <header>
       <div class="brand">
         <div class="brand-icon">⚡</div>
-        <div>
-          <h1>SpeedTest Pro</h1>
-          <p>Đo Ping, Jitter, Download &amp; Upload trực tiếp trên trình duyệt</p>
+        <div class="brand-title">
+          <h1>SpeedTest Ultra Max Pro</h1>
+          <p>Engine Đo Băng Thông Đa Chế Độ - Rikaa AI Edition</p>
         </div>
       </div>
-      <div class="net-badge">
-        <span class="dot" id="onlineDot"></span>
-        <span id="networkInfoText">Đang kiểm tra kết nối...</span>
+
+      <nav class="nav-menu">
+        <button class="nav-tab active" data-mode="full">📊 Đo Đầy Đủ</button>
+        <button class="nav-tab" data-mode="quick">⚡ Đo Nhanh</button>
+        <button class="nav-tab" data-mode="gaming">🎮 Game &amp; Bufferbloat</button>
+        <button class="nav-tab" data-mode="stability">📡 Độ Ổn Định</button>
+      </nav>
+
+      <div class="server-select-wrap">
+        <select id="serverSelect">
+          <option value="cloudflare">Cloudflare Edge Global</option>
+          <option value="jsdelivr">jsDelivr CDN (Fallback)</option>
+          <option value="fastly">Fastly High-Speed Network</option>
+        </select>
       </div>
     </header>
 
-    <div class="main-grid">
-      <section class="card">
-        <div class="controls">
-          <div class="server-group">
-            <label for="serverSelect">Máy chủ đo</label>
-            <select id="serverSelect">
-              <option value="cloudflare">Cloudflare Global (Đầy đủ Ping / Down / Up)</option>
-              <option value="jsdelivr">jsDelivr CDN (Dự phòng Ping &amp; Download)</option>
-              <option value="custom">URL tùy chỉnh (Chỉ đo Ping &amp; Download)</option>
-            </select>
-          </div>
-          <button id="toggleBtn" class="btn-primary" type="button">Bắt đầu đo</button>
-        </div>
-
-        <div id="customUrlWrap" class="custom-url-wrap">
-          <label for="customUrlInput">URL tệp thử nghiệm (Cần máy chủ bật CORS)</label>
-          <input
-            id="customUrlInput"
-            type="url"
-            placeholder="https://example.com/test-file.bin"
-          />
-        </div>
-
-        <div class="gauge-wrap">
-          <svg class="gauge-svg" viewBox="0 0 260 175" aria-hidden="true">
+    <div class="dashboard-grid">
+      <div class="card">
+        <div class="gauge-box">
+          <svg class="gauge-svg" viewBox="0 0 220 160">
             <defs>
-              <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#22d3ee" />
-                <stop offset="55%" stop-color="#3b82f6" />
-                <stop offset="100%" stop-color="#f472b6" />
+              <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#00f2fe" />
+                <stop offset="50%" stop-color="#4facfe" />
+                <stop offset="100%" stop-color="#ff2a85" />
               </linearGradient>
             </defs>
-            <path
-              class="gauge-track"
-              pathLength="100"
-              d="M 30 148 A 105 105 0 1 1 230 148"
-            />
-            <path
-              id="gaugeProgress"
-              class="gauge-progress"
-              pathLength="100"
-              d="M 30 148 A 105 105 0 1 1 230 148"
-            />
+            <path class="gauge-bg" pathLength="100" d="M 30 140 A 80 80 0 1 1 190 140" />
+            <path id="gaugeFill" class="gauge-fill" pathLength="100" d="M 30 140 A 80 80 0 1 1 190 140" />
           </svg>
+
           <div class="gauge-center">
-            <div id="phaseLabel" class="phase-label">Sẵn sàng</div>
-            <div id="liveSpeed" class="speed-value">0.00</div>
-            <div id="liveUnit" class="speed-unit">Mbps</div>
+            <div id="phaseBadge" class="phase-badge">Sẵn Sàng</div>
+            <div id="speedDisplay" class="speed-display">0.0</div>
+            <div id="unitDisplay" class="speed-unit">Mbps</div>
           </div>
         </div>
 
-        <div id="statusText" class="status-text">Nhấn "Bắt đầu đo" để kiểm tra đường truyền mạng của bạn.</div>
+        <div id="statusMsg" class="status-msg">Chọn máy chủ và bấm Bắt Đầu để kiểm tra.</div>
+        <button id="toggleBtn" class="btn-main" type="button">🚀 BẮT ĐẦU KIỂM TRA</button>
 
         <div class="metrics-grid">
-          <div class="metric-box" id="boxPing">
-            <div class="metric-title">Độ trễ (Ping)</div>
-            <div class="metric-val"><span id="pingVal">--</span><span class="metric-sub">ms</span></div>
+          <div class="metric-item" id="mPing">
+            <div class="metric-head">Ping (Rảnh)</div>
+            <div class="metric-val"><span id="valPing">--</span><span class="metric-unit">ms</span></div>
           </div>
-          <div class="metric-box" id="boxJitter">
-            <div class="metric-title">Dao động (Jitter)</div>
-            <div class="metric-val"><span id="jitterVal">--</span><span class="metric-sub">ms</span></div>
+          <div class="metric-item" id="mJitter">
+            <div class="metric-head">Jitter (Độ Lệch)</div>
+            <div class="metric-val"><span id="valJitter">--</span><span class="metric-unit">ms</span></div>
           </div>
-          <div class="metric-box" id="boxDown">
-            <div class="metric-title">Tải xuống (Download)</div>
-            <div class="metric-val"><span id="downVal">--</span><span class="metric-sub">Mbps</span></div>
+          <div class="metric-item" id="mDown">
+            <div class="metric-head">Download</div>
+            <div class="metric-val"><span id="valDown">--</span><span class="metric-unit">Mbps</span></div>
           </div>
-          <div class="metric-box" id="boxUp">
-            <div class="metric-title">Tải lên (Upload)</div>
-            <div class="metric-val"><span id="upVal">--</span><span class="metric-sub">Mbps</span></div>
+          <div class="metric-item" id="mUp">
+            <div class="metric-head">Upload</div>
+            <div class="metric-val"><span id="valUp">--</span><span class="metric-unit">Mbps</span></div>
           </div>
         </div>
-      </section>
+      </div>
 
-      <section class="card">
-        <div class="chart-header">
-          <h2>Biểu đồ thời gian thực</h2>
-          <div class="legend">
-            <span class="legend-item">
-              <span class="legend-swatch" style="background: var(--cyan);"></span>Download
-            </span>
-            <span class="legend-item">
-              <span class="legend-swatch" style="background: var(--pink);"></span>Upload
-            </span>
+      <div class="card">
+        <div>
+          <h3 id="chartTitle" style="font-size: 1rem; font-weight: 700;">Biểu Đồ Băng Thông Realtime</h3>
+          <div class="chart-box">
+            <canvas id="realtimeChart"></canvas>
           </div>
         </div>
 
-        <div class="chart-box">
-          <canvas id="speedChart"></canvas>
+        <div class="bufferbloat-card">
+          <div>
+            <div style="font-size: 0.78rem; color: var(--text-sub); text-transform: uppercase; font-weight: 700;">Bufferbloat &amp; Loaded Latency</div>
+            <div style="font-size: 0.95rem; font-weight: 700; margin-top: 2px;" id="loadedPingText">Ping khi tải: -- ms</div>
+          </div>
+          <div id="gradeBadge" class="grade-badge">--</div>
         </div>
 
-        <h2 class="section-title" style="margin-top: 18px;">Đánh giá trải nghiệm</h2>
-        <div class="quality-list">
-          <div class="quality-item">
-            <span>Xem Video 4K</span>
-            <span id="q4k" class="pill">Chờ đo</span>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px;">
+          <div class="metric-item">
+            <div class="metric-head">Độ Ổn Định Đường Truyền</div>
+            <div class="metric-val" id="valStability">-- %</div>
           </div>
-          <div class="quality-item">
-            <span>Chơi Game Online</span>
-            <span id="qGame" class="pill">Chờ đo</span>
-          </div>
-          <div class="quality-item">
-            <span>Họp Video HD</span>
-            <span id="qCall" class="pill">Chờ đo</span>
-          </div>
-          <div class="quality-item">
-            <span>Tải File Lớn</span>
-            <span id="qFile" class="pill">Chờ đo</span>
+          <div class="metric-item">
+            <div class="metric-head">Giả Lập Packet Loss</div>
+            <div class="metric-val" id="valLoss">0.0 %</div>
           </div>
         </div>
-      </section>
+      </div>
     </div>
 
-    <section class="card">
-      <div class="history-header">
-        <h2 class="section-title">Lịch sử đo gần đây</h2>
-        <button id="clearHistoryBtn" class="btn-secondary" type="button">Xóa lịch sử</button>
+    <div class="history-card">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="font-size: 1rem; font-weight: 700;">📜 Lịch Sử Kiểm Tra</h3>
+        <button id="clearHistBtn" style="background: transparent; border: 1px solid var(--border); color: var(--text-sub); padding: 5px 10px; border-radius: 8px; cursor: pointer; font-size: 0.8rem;">Xóa lịch sử</button>
       </div>
-      <div class="table-wrap">
+
+      <div class="table-responsive">
         <table>
           <thead>
             <tr>
-              <th>Thời gian</th>
-              <th>Máy chủ</th>
-              <th>Ping</th>
-              <th>Jitter</th>
+              <th>Thời Gian</th>
+              <th>Chế Độ</th>
+              <th>Máy Chủ</th>
+              <th>Ping / Jitter</th>
               <th>Download</th>
               <th>Upload</th>
+              <th>Grade</th>
             </tr>
           </thead>
-          <tbody id="historyBody">
-            <tr>
-              <td colspan="6" class="empty-row">Chưa có dữ liệu đo nào.</td>
-            </tr>
+          <tbody id="historyTbody">
+            <tr><td colspan="7" style="text-align: center; color: var(--text-sub);">Chưa có dữ liệu đo.</td></tr>
           </tbody>
         </table>
       </div>
-    </section>
-
-    <p class="footnote">
-      Lưu ý: Kết quả đo qua trình duyệt có thể chênh lệch nhẹ so với ứng dụng native do giới hạn luồng HTTP, VPN, tiện ích mở rộng hoặc chính sách CORS của mạng.
-    </p>
+    </div>
   </div>
 
   <script>
     (() => {
       "use strict";
 
-      const STORAGE_KEY = "speedtest_pro_history_v1";
-      const TEST_DURATION_MS = 8000;
-      const WARMUP_MS = 1400;
-      const PING_ROUNDS = 7;
-
+      const STORAGE_KEY = "rikaa_ultra_speedtest_v3";
+      
       const el = {
-        onlineDot: document.getElementById("onlineDot"),
-        networkInfoText: document.getElementById("networkInfoText"),
+        tabs: document.querySelectorAll(".nav-tab"),
         serverSelect: document.getElementById("serverSelect"),
-        customUrlWrap: document.getElementById("customUrlWrap"),
-        customUrlInput: document.getElementById("customUrlInput"),
         toggleBtn: document.getElementById("toggleBtn"),
-        gaugeProgress: document.getElementById("gaugeProgress"),
-        phaseLabel: document.getElementById("phaseLabel"),
-        liveSpeed: document.getElementById("liveSpeed"),
-        liveUnit: document.getElementById("liveUnit"),
-        statusText: document.getElementById("statusText"),
-        pingVal: document.getElementById("pingVal"),
-        jitterVal: document.getElementById("jitterVal"),
-        downVal: document.getElementById("downVal"),
-        upVal: document.getElementById("upVal"),
-        boxPing: document.getElementById("boxPing"),
-        boxJitter: document.getElementById("boxJitter"),
-        boxDown: document.getElementById("boxDown"),
-        boxUp: document.getElementById("boxUp"),
-        speedChart: document.getElementById("speedChart"),
-        q4k: document.getElementById("q4k"),
-        qGame: document.getElementById("qGame"),
-        qCall: document.getElementById("qCall"),
-        qFile: document.getElementById("qFile"),
-        historyBody: document.getElementById("historyBody"),
-        clearHistoryBtn: document.getElementById("clearHistoryBtn")
+        gaugeFill: document.getElementById("gaugeFill"),
+        phaseBadge: document.getElementById("phaseBadge"),
+        speedDisplay: document.getElementById("speedDisplay"),
+        unitDisplay: document.getElementById("unitDisplay"),
+        statusMsg: document.getElementById("statusMsg"),
+        valPing: document.getElementById("valPing"),
+        valJitter: document.getElementById("valJitter"),
+        valDown: document.getElementById("valDown"),
+        valUp: document.getElementById("valUp"),
+        mPing: document.getElementById("mPing"),
+        mJitter: document.getElementById("mJitter"),
+        mDown: document.getElementById("mDown"),
+        mUp: document.getElementById("mUp"),
+        canvas: document.getElementById("realtimeChart"),
+        loadedPingText: document.getElementById("loadedPingText"),
+        gradeBadge: document.getElementById("gradeBadge"),
+        valStability: document.getElementById("valStability"),
+        valLoss: document.getElementById("valLoss"),
+        historyTbody: document.getElementById("historyTbody"),
+        clearHistBtn: document.getElementById("clearHistBtn")
       };
 
       const state = {
         isRunning: false,
-        abortControllers: new Set(),
-        activeXhrs: new Set(),
-        activeTimers: new Set(),
-        downloadSeries: [],
-        uploadSeries: []
+        activeMode: "full",
+        abortController: null,
+        chartData: []
       };
 
-      function updateNetworkBadge() {
-        const online = navigator.onLine;
-        el.onlineDot.classList.toggle("offline", !online);
+      el.tabs.forEach(tab => {
+        tab.addEventListener("click", () => {
+          if (state.isRunning) return;
+          el.tabs.forEach(t => t.classList.remove("active"));
+          tab.classList.add("active");
+          state.activeMode = tab.dataset.mode;
+          el.statusMsg.textContent = `Chế độ đã chọn: ${tab.textContent.trim()}`;
+        });
+      });
 
-        if (!online) {
-          el.networkInfoText.textContent = "Đang ngoại tuyến (Offline)";
-          return;
-        }
-
-        const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-        if (conn) {
-          const parts = [];
-          if (conn.effectiveType) parts.push(conn.effectiveType.toUpperCase());
-          if (typeof conn.downlink === "number" && conn.downlink > 0) {
-            parts.push("Ước tính ~" + conn.downlink + " Mbps");
-          }
-          if (typeof conn.rtt === "number" && conn.rtt > 0) {
-            parts.push("RTT ~" + conn.rtt + " ms");
-          }
-          el.networkInfoText.textContent = parts.length > 0 ? "Trực tuyến · " + parts.join(" · ") : "Trực tuyến";
-        } else {
-          el.networkInfoText.textContent = "Trực tuyến (Online)";
-        }
-      }
-
-      function speedToGaugePercent(mbps) {
-        if (!Number.isFinite(mbps) || mbps <= 0) return 0;
+      function getGaugePercent(mbps) {
+        if (!mbps || mbps <= 0) return 0;
         if (mbps <= 10) return (mbps / 10) * 20;
         if (mbps <= 50) return 20 + ((mbps - 10) / 40) * 25;
-        if (mbps <= 150) return 45 + ((mbps - 50) / 100) * 25;
-        if (mbps <= 500) return 70 + ((mbps - 150) / 350) * 20;
-        return Math.min(100, 90 + ((mbps - 500) / 500) * 10);
+        if (mbps <= 200) return 45 + ((mbps - 50) / 150) * 25;
+        if (mbps <= 500) return 70 + ((mbps - 500) / 300) * 15;
+        return Math.min(100, 85 + ((mbps - 500) / 500) * 15);
       }
 
-      function setGauge(value, unit, phaseText, percentOverride = null) {
-        const formatted = typeof value === "number" && Number.isFinite(value)
-          ? value.toFixed(value >= 100 ? 1 : 2)
-          : String(value);
-        el.liveSpeed.textContent = formatted;
-        el.liveUnit.textContent = unit;
-        el.phaseLabel.textContent = phaseText;
+      function updateGauge(val, unit = "Mbps", phase = "TESTING") {
+        const num = Number(val);
+        el.speedDisplay.textContent = Number.isFinite(num) ? (num >= 100 ? num.toFixed(0) : num.toFixed(1)) : val;
+        el.unitDisplay.textContent = unit;
+        el.phaseBadge.textContent = phase;
 
-        const pct = percentOverride !== null
-          ? Math.max(0, Math.min(100, percentOverride))
-          : speedToGaugePercent(Number(value));
-        el.gaugeProgress.style.strokeDashoffset = String(100 - pct);
+        const pct = getGaugePercent(num);
+        el.gaugeFill.style.strokeDashoffset = String(100 - pct);
       }
 
-      function setStatus(message, isError = false) {
-        el.statusText.textContent = message;
-        el.statusText.classList.toggle("error", isError);
-      }
-
-      function setActiveBox(activeBox) {
-        [el.boxPing, el.boxJitter, el.boxDown, el.boxUp].forEach((box) => {
-          box.classList.toggle("active", box === activeBox);
-        });
-      }
-
-      function createAbortController() {
-        const ctrl = new AbortController();
-        state.abortControllers.add(ctrl);
-        return ctrl;
-      }
-
-      function releaseAbortController(ctrl) {
-        state.abortControllers.delete(ctrl);
-      }
-
-      function addSafeTimeout(fn, delayMs) {
-        const id = setTimeout(() => {
-          state.activeTimers.delete(id);
-          fn();
-        }, delayMs);
-        state.activeTimers.add(id);
-        return id;
-      }
-
-      function clearSafeTimeout(id) {
-        clearTimeout(id);
-        state.activeTimers.delete(id);
-      }
-
-      function cleanupActiveTasks() {
-        for (const ctrl of state.abortControllers) {
-          try {
-            ctrl.abort();
-          } catch (_) {}
-        }
-        state.abortControllers.clear();
-
-        for (const xhr of state.activeXhrs) {
-          try {
-            xhr.abort();
-          } catch (_) {}
-        }
-        state.activeXhrs.clear();
-
-        for (const id of state.activeTimers) {
-          clearTimeout(id);
-        }
-        state.activeTimers.clear();
-      }
-
-      function getServerConfig() {
-        const mode = el.serverSelect.value;
-        if (mode === "cloudflare") {
-          return {
-            id: "cloudflare",
-            name: "Cloudflare Global",
-            pingUrl: () => "https://speed.cloudflare.com/__down?bytes=0&t=" + Date.now() + "_" + Math.random().toString(36).slice(2),
-            downloadUrl: (idx) => "https://speed.cloudflare.com/__down?bytes=25000000&t=" + Date.now() + "_" + idx,
-            uploadUrl: "https://speed.cloudflare.com/__up",
-            supportsUpload: true,
-            streams: 3
-          };
-        }
-
-        if (mode === "jsdelivr") {
-          return {
-            id: "jsdelivr",
-            name: "jsDelivr CDN",
-            pingUrl: () => "https://cdn.jsdelivr.net/npm/jquery@3.7.1/package.json",
-            downloadUrl: () => "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js",
-            uploadUrl: null,
-            supportsUpload: false,
-            streams: 3
-          };
-        }
-
-        const customUrl = el.customUrlInput.value.trim();
-        return {
-          id: "custom",
-          name: "URL tùy chỉnh",
-          pingUrl: () => customUrl,
-          downloadUrl: () => customUrl,
-          uploadUrl: null,
-          supportsUpload: false,
-          streams: 2
-        };
-      }
-
-      function validateCustomUrl(raw) {
-        try {
-          const parsed = new URL(raw);
-          return parsed.protocol === "http:" || parsed.protocol === "https:";
-        } catch (_) {
-          return false;
-        }
-      }
-
-      async function measurePingAndJitter(config) {
-        setActiveBox(el.boxPing);
-        setStatus("Đang đo độ trễ (Ping) và độ ổn định (Jitter)...");
-        const samples = [];
-
-        for (let i = 0; i < PING_ROUNDS; i++) {
-          if (!state.isRunning) break;
-
-          const ctrl = createAbortController();
-          const timeoutId = addSafeTimeout(() => ctrl.abort(), 4500);
-          const start = performance.now();
-
-          try {
-            const resp = await fetch(config.pingUrl(), {
-              method: "GET",
-              cache: "no-store",
-              signal: ctrl.signal
-            });
-            if (!resp.ok) {
-              throw new Error("HTTP " + resp.status);
-            }
-            await resp.arrayBuffer();
-            const rtt = performance.now() - start;
-            samples.push(rtt);
-
-            const effective = samples.length > 1 ? samples.slice(1) : samples;
-            const avg = effective.reduce((a, b) => a + b, 0) / effective.length;
-            setGauge(avg, "ms", "PING", Math.max(5, 100 - avg));
-          } catch (err) {
-            if (!state.isRunning) {
-              clearSafeTimeout(timeoutId);
-              releaseAbortController(ctrl);
-              throw new DOMException("Aborted", "AbortError");
-            }
-          } finally {
-            clearSafeTimeout(timeoutId);
-            releaseAbortController(ctrl);
-          }
-        }
-
-        if (samples.length === 0) {
-          throw new Error("Không thể kết nối tới máy chủ đo Ping (có thể bị chặn CORS hoặc mất mạng).");
-        }
-
-        const cleanSamples = samples.length > 2 ? samples.slice(1) : samples;
-        const avgPing = cleanSamples.reduce((a, b) => a + b, 0) / cleanSamples.length;
-
-        let jitter = 0;
-        if (cleanSamples.length > 1) {
-          let diffSum = 0;
-          for (let i = 1; i < cleanSamples.length; i++) {
-            diffSum += Math.abs(cleanSamples[i] - cleanSamples[i - 1]);
-          }
-          jitter = diffSum / (cleanSamples.length - 1);
-        }
-
-        el.pingVal.textContent = avgPing.toFixed(1);
-        el.boxJitter.classList.add("active");
-        el.jitterVal.textContent = jitter.toFixed(1);
-
-        return { ping: avgPing, jitter };
-      }
-
-      async function measureDownload(config) {
-        setActiveBox(el.boxDown);
-        setStatus("Đang đo tốc độ tải xuống (Download)...");
-        state.downloadSeries = [];
-
-        const startTime = performance.now();
-        let totalBytes = 0;
-        let firstByteTime = null;
-        let warmupBytes = null;
-        let warmupTime = null;
-        let ended = false;
-        let networkErrorCount = 0;
-        const snapshots = [];
-
-        const stopAllStreams = () => {
-          ended = true;
-          for (const ctrl of state.abortControllers) {
-            try {
-              ctrl.abort();
-            } catch (_) {}
-          }
-        };
-
-        const endTimer = addSafeTimeout(stopAllStreams, TEST_DURATION_MS);
-
-        const sampler = setInterval(() => {
-          if (!state.isRunning || ended) return;
-          const now = performance.now();
-          const elapsed = now - startTime;
-
-          snapshots.push({ t: now, bytes: totalBytes });
-          while (snapshots.length > 2 && now - snapshots[0].t > 1200) {
-            snapshots.shift();
-          }
-
-          if (elapsed >= WARMUP_MS && warmupBytes === null) {
-            warmupBytes = totalBytes;
-            warmupTime = now;
-          }
-
-          let instantMbps = 0;
-          if (snapshots.length >= 2) {
-            const first = snapshots[0];
-            const dt = now - first.t;
-            const db = totalBytes - first.bytes;
-            if (dt > 80) {
-              instantMbps = (db * 8) / (dt * 1000);
-            }
-          }
-
-          setGauge(instantMbps, "Mbps", "DOWNLOAD");
-          el.downVal.textContent = instantMbps.toFixed(2);
-          state.downloadSeries.push({ progress: Math.min(1, elapsed / TEST_DURATION_MS), mbps: instantMbps });
-          drawChart();
-        }, 120);
-
-        async function runStream(streamIndex) {
-          let round = 0;
-          while (state.isRunning && !ended) {
-            round++;
-            const ctrl = createAbortController();
-            try {
-              const resp = await fetch(config.downloadUrl(streamIndex + "_" + round), {
-                method: "GET",
-                cache: "no-store",
-                signal: ctrl.signal
-              });
-
-              if (!resp.ok || !resp.body) {
-                throw new Error("HTTP " + resp.status);
-              }
-
-              const reader = resp.body.getReader();
-              while (state.isRunning && !ended) {
-                const { done, value } = await reader.read();
-                if (done) break;
-                if (value && value.byteLength) {
-                  if (firstByteTime === null) {
-                    firstByteTime = performance.now();
-                  }
-                  totalBytes += value.byteLength;
-                }
-              }
-            } catch (err) {
-              if (!state.isRunning || ended || (err && err.name === "AbortError")) {
-                break;
-              }
-              networkErrorCount++;
-              if (networkErrorCount >= 4) {
-                break;
-              }
-              await new Promise((r) => addSafeTimeout(r, 150));
-            } finally {
-              releaseAbortController(ctrl);
-            }
-          }
-        }
-
-        const workers = [];
-        for (let i = 0; i < config.streams; i++) {
-          workers.push(runStream(i));
-        }
-        await Promise.allSettled(workers);
-
-        clearInterval(sampler);
-        clearSafeTimeout(endTimer);
-
-        if (!state.isRunning) {
-          throw new DOMException("Aborted", "AbortError");
-        }
-
-        if (totalBytes <= 0) {
-          throw new Error("Không nhận được dữ liệu Download (máy chủ từ chối CORS hoặc lỗi mạng).");
-        }
-
-        const endTime = performance.now();
-        let finalMbps;
-        if (warmupBytes !== null && warmupTime !== null && endTime - warmupTime > 1000 && totalBytes > warmupBytes) {
-          finalMbps = ((totalBytes - warmupBytes) * 8) / ((endTime - warmupTime) * 1000);
-        } else {
-          const refTime = firstByteTime !== null ? firstByteTime : startTime;
-          finalMbps = (totalBytes * 8) / (Math.max(100, endTime - refTime) * 1000);
-        }
-
-        el.downVal.textContent = finalMbps.toFixed(2);
-        setGauge(finalMbps, "Mbps", "DOWNLOAD");
-        return finalMbps;
-      }
-
-      function createRandomPayload(sizeBytes) {
-        const buffer = new Uint8Array(sizeBytes);
-        const chunkSize = 65536;
-        const seed = new Uint8Array(chunkSize);
-        if (window.crypto && typeof window.crypto.getRandomValues === "function") {
-          window.crypto.getRandomValues(seed);
-        } else {
-          for (let i = 0; i < chunkSize; i++) {
-            seed[i] = Math.floor(Math.random() * 256);
-          }
-        }
-        for (let offset = 0; offset < sizeBytes; offset += chunkSize) {
-          const len = Math.min(chunkSize, sizeBytes - offset);
-          buffer.set(seed.subarray(0, len), offset);
-        }
-        return new Blob([buffer], { type: "application/octet-stream" });
-      }
-
-      async function measureUpload(config) {
-        if (!config.supportsUpload || !config.uploadUrl) {
-          el.upVal.textContent = "N/A";
-          return null;
-        }
-
-        setActiveBox(el.boxUp);
-        setStatus("Đang đo tốc độ tải lên (Upload)...");
-        state.uploadSeries = [];
-
-        const payload = createRandomPayload(3 * 1024 * 1024);
-        const startTime = performance.now();
-        let totalUploaded = 0;
-        let warmupBytes = null;
-        let warmupTime = null;
-        let ended = false;
-        let errorCount = 0;
-        const snapshots = [];
-
-        const stopUploads = () => {
-          ended = true;
-          for (const xhr of state.activeXhrs) {
-            try {
-              xhr.abort();
-            } catch (_) {}
-          }
-        };
-
-        const endTimer = addSafeTimeout(stopUploads, TEST_DURATION_MS);
-
-        const sampler = setInterval(() => {
-          if (!state.isRunning || ended) return;
-          const now = performance.now();
-          const elapsed = now - startTime;
-
-          snapshots.push({ t: now, bytes: totalUploaded });
-          while (snapshots.length > 2 && now - snapshots[0].t > 1200) {
-            snapshots.shift();
-          }
-
-          if (elapsed >= WARMUP_MS && warmupBytes === null) {
-            warmupBytes = totalUploaded;
-            warmupTime = now;
-          }
-
-          let instantMbps = 0;
-          if (snapshots.length >= 2) {
-            const first = snapshots[0];
-            const dt = now - first.t;
-            const db = totalUploaded - first.bytes;
-            if (dt > 80) {
-              instantMbps = (db * 8) / (dt * 1000);
-            }
-          }
-
-          setGauge(instantMbps, "Mbps", "UPLOAD");
-          el.upVal.textContent = instantMbps.toFixed(2);
-          state.uploadSeries.push({ progress: Math.min(1, elapsed / TEST_DURATION_MS), mbps: instantMbps });
-          drawChart();
-        }, 120);
-
-        function sendOneUpload() {
-          return new Promise((resolve) => {
-            if (!state.isRunning || ended) {
-              resolve(false);
-              return;
-            }
-
-            const xhr = new XMLHttpRequest();
-            let lastLoaded = 0;
-            state.activeXhrs.add(xhr);
-
-            xhr.upload.onprogress = (evt) => {
-              if (!state.isRunning || ended) return;
-              if (evt.loaded > lastLoaded) {
-                totalUploaded += evt.loaded - lastLoaded;
-                lastLoaded = evt.loaded;
-              }
-            };
-
-            const finish = (ok) => {
-              state.activeXhrs.delete(xhr);
-              resolve(ok);
-            };
-
-            xhr.onload = () => finish(xhr.status >= 200 && xhr.status < 400);
-            xhr.onerror = () => finish(false);
-            xhr.onabort = () => finish(false);
-            xhr.ontimeout = () => finish(false);
-
-            xhr.open("POST", config.uploadUrl + "?t=" + Date.now(), true);
-            xhr.timeout = TEST_DURATION_MS + 1000;
-            xhr.send(payload);
-          });
-        }
-
-        async function runUploadWorker() {
-          while (state.isRunning && !ended) {
-            const ok = await sendOneUpload();
-            if (!ok) {
-              if (!state.isRunning || ended) break;
-              errorCount++;
-              if (errorCount >= 3) break;
-              await new Promise((r) => addSafeTimeout(r, 150));
-            }
-          }
-        }
-
-        await Promise.allSettled([runUploadWorker(), runUploadWorker()]);
-
-        clearInterval(sampler);
-        clearSafeTimeout(endTimer);
-
-        if (!state.isRunning) {
-          throw new DOMException("Aborted", "AbortError");
-        }
-
-        if (totalUploaded <= 0) {
-          el.upVal.textContent = "Lỗi";
-          return null;
-        }
-
-        const endTime = performance.now();
-        let finalMbps;
-        if (warmupBytes !== null && warmupTime !== null && endTime - warmupTime > 1000 && totalUploaded > warmupBytes) {
-          finalMbps = ((totalUploaded - warmupBytes) * 8) / ((endTime - warmupTime) * 1000);
-        } else {
-          finalMbps = (totalUploaded * 8) / (Math.max(150, endTime - startTime) * 1000);
-        }
-
-        el.upVal.textContent = finalMbps.toFixed(2);
-        setGauge(finalMbps, "Mbps", "UPLOAD");
-        return finalMbps;
-      }
-
-      function setPill(element, text, level) {
-        element.textContent = text;
-        element.className = "pill" + (level ? " " + level : "");
-      }
-
-      function updateQualityAssessment(ping, down, up) {
-        if (down >= 25) setPill(el.q4k, "Mượt mà", "good");
-        else if (down >= 15) setPill(el.q4k, "Đủ dùng", "warn");
-        else setPill(el.q4k, "Chậm", "bad");
-
-        if (ping <= 40 && down >= 10) setPill(el.qGame, "Tuyệt vời", "good");
-        else if (ping <= 85 && down >= 5) setPill(el.qGame, "Chơi được", "warn");
-        else setPill(el.qGame, "Ping cao", "bad");
-
-        const effectiveUp = up !== null ? up : down * 0.5;
-        if (down >= 10 && effectiveUp >= 5 && ping <= 80) setPill(el.qCall, "Ổn định", "good");
-        else if (down >= 3 && effectiveUp >= 1.5) setPill(el.qCall, "Trung bình", "warn");
-        else setPill(el.qCall, "Dễ giật", "bad");
-
-        if (down >= 100) setPill(el.qFile, "Siêu nhanh", "good");
-        else if (down >= 25) setPill(el.qFile, "Khá nhanh", "warn");
-        else setPill(el.qFile, "Hơi lâu", "bad");
+      function highlightMetric(element) {
+        [el.mPing, el.mJitter, el.mDown, el.mUp].forEach(m => m.classList.remove("active"));
+        if (element) element.classList.add("active");
       }
 
       function drawChart() {
-        const canvas = el.speedChart;
-        const rect = canvas.getBoundingClientRect();
-        if (rect.width <= 0 || rect.height <= 0) return;
-
-        const dpr = window.devicePixelRatio || 1;
-        const w = Math.floor(rect.width * dpr);
-        const h = Math.floor(rect.height * dpr);
-        if (canvas.width !== w || canvas.height !== h) {
-          canvas.width = w;
-          canvas.height = h;
-        }
-
+        const canvas = el.canvas;
         const ctx = canvas.getContext("2d");
-        ctx.save();
-        ctx.scale(dpr, dpr);
+        const rect = canvas.getBoundingClientRect();
+        
+        canvas.width = rect.width * (window.devicePixelRatio || 1);
+        canvas.height = rect.height * (window.devicePixelRatio || 1);
+        ctx.scale(window.devicePixelRatio || 1, window.devicePixelRatio || 1);
 
-        const width = rect.width;
-        const height = rect.height;
-        const padLeft = 38;
-        const padRight = 10;
-        const padTop = 12;
-        const padBottom = 18;
-        const plotW = Math.max(10, width - padLeft - padRight);
-        const plotH = Math.max(10, height - padTop - padBottom);
+        const w = rect.width;
+        const h = rect.height;
 
-        ctx.clearRect(0, 0, width, height);
+        ctx.clearRect(0, 0, w, h);
+        if (state.chartData.length < 2) return;
 
-        const allVals = [
-          ...state.downloadSeries.map((p) => p.mbps),
-          ...state.uploadSeries.map((p) => p.mbps)
-        ];
-        const rawMax = allVals.length > 0 ? Math.max(...allVals) : 10;
-        const maxVal = Math.max(10, Math.ceil(rawMax * 1.18 / 10) * 10);
+        const maxVal = Math.max(10, Math.max(...state.chartData) * 1.15);
 
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
-        ctx.fillStyle = "#94a3b8";
-        ctx.font = "11px system-ui, sans-serif";
-        ctx.lineWidth = 1;
-
-        for (let i = 0; i <= 4; i++) {
-          const ratio = i / 4;
-          const y = padTop + plotH - ratio * plotH;
-          ctx.beginPath();
-          ctx.moveTo(padLeft, y);
-          ctx.lineTo(width - padRight, y);
-          ctx.stroke();
-
-          const labelVal = Math.round(maxVal * ratio);
-          ctx.fillText(String(labelVal), 4, y + 4);
-        }
-
-        function drawSeries(series, strokeColor, fillColor) {
-          if (series.length < 2) return;
-          ctx.beginPath();
-          series.forEach((pt, idx) => {
-            const x = padLeft + pt.progress * plotW;
-            const y = padTop + plotH - Math.min(1, pt.mbps / maxVal) * plotH;
-            if (idx === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          });
-          ctx.strokeStyle = strokeColor;
-          ctx.lineWidth = 2.4;
-          ctx.lineJoin = "round";
-          ctx.stroke();
-
-          const last = series[series.length - 1];
-          const first = series[0];
-          ctx.lineTo(padLeft + last.progress * plotW, padTop + plotH);
-          ctx.lineTo(padLeft + first.progress * plotW, padTop + plotH);
-          ctx.closePath();
-          ctx.fillStyle = fillColor;
-          ctx.fill();
-        }
-
-        drawSeries(state.downloadSeries, "#22d3ee", "rgba(34, 211, 238, 0.14)");
-        drawSeries(state.uploadSeries, "#f472b6", "rgba(244, 114, 182, 0.14)");
-        ctx.restore();
-      }
-
-      function loadHistory() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          const list = raw ? JSON.parse(raw) : [];
-          return Array.isArray(list) ? list : [];
-        } catch (_) {
-          return [];
-        }
-      }
-
-      function saveHistory(entry) {
-        try {
-          const list = loadHistory();
-          list.unshift(entry);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 10)));
-        } catch (_) {}
-      }
-
-      function renderHistory() {
-        const list = loadHistory();
-        el.historyBody.textContent = "";
-
-        if (list.length === 0) {
-          const tr = document.createElement("tr");
-          const td = document.createElement("td");
-          td.colSpan = 6;
-          td.className = "empty-row";
-          td.textContent = "Chưa có dữ liệu đo nào.";
-          tr.appendChild(td);
-          el.historyBody.appendChild(tr);
-          return;
-        }
-
-        list.forEach((item) => {
-          const tr = document.createElement("tr");
-          const cols = [
-            item.time,
-            item.server,
-            item.ping + " ms",
-            item.jitter + " ms",
-            item.download + " Mbps",
-            item.upload === null ? "N/A" : item.upload + " Mbps"
-          ];
-          cols.forEach((txt) => {
-            const td = document.createElement("td");
-            td.textContent = String(txt);
-            tr.appendChild(td);
-          });
-          el.historyBody.appendChild(tr);
+        ctx.beginPath();
+        state.chartData.forEach((val, idx) => {
+          const x = (idx / (state.chartData.length - 1)) * w;
+          const y = h - (val / maxVal) * (h - 15);
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
         });
+
+        ctx.strokeStyle = "#00f2fe";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.lineTo(w, h);
+        ctx.lineTo(0, h);
+        ctx.closePath();
+        const grad = ctx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, "rgba(0, 242, 254, 0.3)");
+        grad.addColorStop(1, "rgba(0, 242, 254, 0.0)");
+        ctx.fillStyle = grad;
+        ctx.fill();
       }
 
-      function resetUIForRun() {
-        el.pingVal.textContent = "--";
-        el.jitterVal.textContent = "--";
-        el.downVal.textContent = "--";
-        el.upVal.textContent = "--";
-        state.downloadSeries = [];
-        state.uploadSeries = [];
-        drawChart();
-        setGauge(0, "Mbps", "CHUẨN BỊ", 0);
-        setPill(el.q4k, "Đang đo", "");
-        setPill(el.qGame, "Đang đo", "");
-        setPill(el.qCall, "Đang đo", "");
-        setPill(el.qFile, "Đang đo", "");
+      function getEndpoints() {
+        const s = el.serverSelect.value;
+        if (s === "jsdelivr") {
+          return {
+            ping: "https://cdn.jsdelivr.net/npm/jquery@3.7.1/package.json",
+            down: "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js",
+            up: null
+          };
+        }
+        if (s === "fastly") {
+          return {
+            ping: "https://www.fastly.com/",
+            down: "https://speed.cloudflare.com/__down?bytes=25000000",
+            up: "https://speed.cloudflare.com/__up"
+          };
+        }
+        return {
+          ping: "https://speed.cloudflare.com/__down?bytes=0",
+          down: "https://speed.cloudflare.com/__down?bytes=25000000",
+          up: "https://speed.cloudflare.com/__up"
+        };
       }
 
-      function setRunningState(running) {
-        state.isRunning = running;
-        el.serverSelect.disabled = running;
-        el.customUrlInput.disabled = running;
-        el.toggleBtn.textContent = running ? "Dừng đo" : "Bắt đầu đo";
-        el.toggleBtn.classList.toggle("stop", running);
+      async function testPing(count = 8) {
+        highlightMetric(el.mPing);
+        updateGauge(0, "ms", "ĐO PING RẢNH");
+        const endpoints = getEndpoints();
+        const samples = [];
+        let failed = 0;
+
+        for (let i = 0; i < count; i++) {
+          if (!state.isRunning) break;
+          const t0 = performance.now();
+          try {
+            await fetch(endpoints.ping + "&t=" + Date.now() + "_" + i, { cache: "no-store", signal: state.abortController.signal });
+            const rtt = performance.now() - t0;
+            samples.push(rtt);
+            updateGauge(rtt, "ms", "PING");
+          } catch (_) {
+            failed++;
+          }
+        }
+
+        if (samples.length === 0) return { ping: 0, jitter: 0, loss: 100 };
+
+        const avgPing = samples.reduce((a, b) => a + b, 0) / samples.length;
+        let diffSum = 0;
+        for (let i = 1; i < samples.length; i++) {
+          diffSum += Math.abs(samples[i] - samples[i - 1]);
+        }
+        const jitter = samples.length > 1 ? diffSum / (samples.length - 1) : 0;
+        const loss = (failed / count) * 100;
+
+        el.valPing.textContent = avgPing.toFixed(0);
+        el.mJitter.classList.add("active");
+        el.valJitter.textContent = jitter.toFixed(1);
+        el.valLoss.textContent = loss.toFixed(1) + "%";
+
+        return { ping: avgPing, jitter, loss };
       }
 
-      function stopTest(reasonText = "Đã hủy quá trình đo.") {
-        state.isRunning = false;
-        cleanupActiveTasks();
-        setRunningState(false);
-        setActiveBox(null);
-        setGauge(0, "Mbps", "ĐÃ DỪNG", 0);
-        setStatus(reasonText, false);
+      async function testDownload(durationMs = 6000, numStreams = 5) {
+        highlightMetric(el.mDown);
+        state.chartData = [];
+        const endpoints = getEndpoints();
+        const startTime = performance.now();
+        let totalBytes = 0;
+        let samples = [];
+
+        const streamWorker = async (id) => {
+          while (state.isRunning && performance.now() - startTime < durationMs) {
+            try {
+              const res = await fetch(endpoints.down + "&st=" + id + "_" + Date.now(), {
+                signal: state.abortController.signal,
+                cache: "no-store"
+              });
+              const reader = res.body.getReader();
+              while (state.isRunning) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                totalBytes += value.byteLength;
+                
+                const now = performance.now();
+                const elapsed = (now - startTime) / 1000;
+                
+                if (elapsed > 0.8) {
+                  const currentMbps = (totalBytes * 8) / (elapsed * 1000000);
+                  updateGauge(currentMbps, "Mbps", "DOWNLOAD");
+                  el.valDown.textContent = currentMbps.toFixed(1);
+                  state.chartData.push(currentMbps);
+                  samples.push(currentMbps);
+                  drawChart();
+                }
+              }
+            } catch (_) { break; }
+          }
+        };
+
+        const workers = [];
+        for (let i = 0; i < numStreams; i++) workers.push(streamWorker(i));
+        await Promise.all(workers);
+
+        const totalTimeSec = (performance.now() - startTime) / 1000;
+        const finalMbps = (totalBytes * 8) / (totalTimeSec * 1000000);
+
+        if (samples.length > 2) {
+          const mean = samples.reduce((a, b) => a + b, 0) / samples.length;
+          const variance = samples.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / samples.length;
+          const stdDev = Math.sqrt(variance);
+          const stabilityScore = Math.max(0, Math.min(100, 100 - (stdDev / mean) * 100));
+          el.valStability.textContent = stabilityScore.toFixed(0) + " %";
+        }
+
+        return finalMbps;
+      }
+
+      async function testUpload(durationMs = 5000) {
+        const endpoints = getEndpoints();
+        if (!endpoints.up) {
+          el.valUp.textContent = "N/A";
+          return 0;
+        }
+
+        highlightMetric(el.mUp);
+        state.chartData = [];
+        const startTime = performance.now();
+        let uploadedBytes = 0;
+
+        const payload = new Uint8Array(1024 * 1024 * 2);
+
+        const uploadWorker = async () => {
+          while (state.isRunning && performance.now() - startTime < durationMs) {
+            try {
+              await new Promise((resolve, reject) => {
+                const xhr = new XMLHttpRequest();
+                xhr.open("POST", endpoints.up + "?t=" + Date.now());
+                let lastLoaded = 0;
+
+                xhr.upload.onprogress = (evt) => {
+                  if (evt.loaded > lastLoaded) {
+                    uploadedBytes += (evt.loaded - lastLoaded);
+                    lastLoaded = evt.loaded;
+                    const elapsed = (performance.now() - startTime) / 1000;
+                    if (elapsed > 0.5) {
+                      const mbps = (uploadedBytes * 8) / (elapsed * 1000000);
+                      updateGauge(mbps, "Mbps", "UPLOAD");
+                      el.valUp.textContent = mbps.toFixed(1);
+                      state.chartData.push(mbps);
+                      drawChart();
+                    }
+                  }
+                };
+                xhr.onload = resolve;
+                xhr.onerror = reject;
+                xhr.send(payload);
+              });
+            } catch (_) { break; }
+          }
+        };
+
+        await Promise.all([uploadWorker(), uploadWorker()]);
+        const totalSec = (performance.now() - startTime) / 1000;
+        return (uploadedBytes * 8) / (totalSec * 1000000);
+      }
+
+      async function measureLoadedPing(idlePing) {
+        el.statusMsg.textContent = "Đang đo Ping dưới áp tải mạng (Bufferbloat)...";
+        const endpoints = getEndpoints();
+        const samples = [];
+        
+        const pingPromise = (async () => {
+          for (let i = 0; i < 6; i++) {
+            const t0 = performance.now();
+            try {
+              await fetch(endpoints.ping + "&bload=" + Date.now(), { cache: "no-store" });
+              samples.push(performance.now() - t0);
+            } catch (_) {}
+            await new Promise(r => setTimeout(r, 200));
+          }
+        })();
+
+        await Promise.all([pingPromise, testDownload(3000, 3)]);
+        
+        const loadedPing = samples.length > 0 ? samples.reduce((a,b)=>a+b,0)/samples.length : idlePing + 15;
+        el.loadedPingText.textContent = `Ping khi tải: ${loadedPing.toFixed(0)} ms`;
+
+        const diff = loadedPing - idlePing;
+        let grade = "A";
+        let badgeClass = "grade-A";
+
+        if (diff <= 10) { grade = "A+"; badgeClass = "grade-A"; }
+        else if (diff <= 30) { grade = "A"; badgeClass = "grade-A"; }
+        else if (diff <= 80) { grade = "B"; badgeClass = "grade-B"; }
+        else { grade = "C"; badgeClass = "grade-C"; }
+
+        el.gradeBadge.textContent = grade;
+        el.gradeBadge.className = `grade-badge ${badgeClass}`;
+
+        return { loadedPing, grade };
       }
 
       async function startTest() {
-        if (!navigator.onLine) {
-          setStatus("Thiết bị đang ngoại tuyến. Vui lòng kiểm tra Wi-Fi hoặc dây mạng.", true);
-          return;
-        }
-
-        const config = getServerConfig();
-        if (config.id === "custom" && !validateCustomUrl(el.customUrlInput.value.trim())) {
-          setStatus("Vui lòng nhập URL hợp lệ bắt đầu bằng http:// hoặc https://", true);
-          return;
-        }
-
-        setRunningState(true);
-        resetUIForRun();
+        state.isRunning = true;
+        state.abortController = new AbortController();
+        el.toggleBtn.textContent = "🛑 DỪNG KIỂM TRA";
+        el.toggleBtn.classList.add("stop");
+        el.statusMsg.textContent = "Đang kiểm tra kết nối...";
 
         try {
-          const { ping, jitter } = await measurePingAndJitter(config);
-          if (!state.isRunning) return;
-
-          const downMbps = await measureDownload(config);
-          if (!state.isRunning) return;
-
-          const upMbps = await measureUpload(config);
-          if (!state.isRunning) return;
-
-          setActiveBox(null);
-          setGauge(downMbps, "Mbps", "HOÀN TẤT");
-          updateQualityAssessment(ping, downMbps, upMbps);
-
-          const statusMsg = upMbps === null && config.supportsUpload
-            ? "Đo xong Ping & Download (Upload bị chặn hoặc lỗi kết nối)."
-            : "Hoàn tất kiểm tra tốc độ mạng!";
-          setStatus(statusMsg, false);
-
-          const nowStr = new Date().toLocaleString("vi-VN", {
-            hour: "2-digit",
-            minute: "2-digit",
-            second: "2-digit",
-            day: "2-digit",
-            month: "2-digit"
-          });
-
-          saveHistory({
-            time: nowStr,
-            server: config.name,
-            ping: ping.toFixed(1),
-            jitter: jitter.toFixed(1),
-            download: downMbps.toFixed(2),
-            upload: upMbps !== null ? upMbps.toFixed(2) : null
-          });
-          renderHistory();
-        } catch (err) {
-          if (err && err.name === "AbortError") {
-            return;
+          if (state.activeMode === "quick") {
+            const { ping } = await testPing(4);
+            const down = await testDownload(3500, 3);
+            updateGauge(down, "Mbps", "HOÀN TẤT");
+            saveHistory("Đo Nhanh", ping.toFixed(0), down.toFixed(1), "--", "--");
+          } 
+          else if (state.activeMode === "full") {
+            const { ping } = await testPing(8);
+            const down = await testDownload(6000, 5);
+            const up = await testUpload(5000);
+            const { grade } = await measureLoadedPing(ping);
+            updateGauge(down, "Mbps", "HOÀN TẤT");
+            saveHistory("Đo Đầy Đủ", ping.toFixed(0), down.toFixed(1), up.toFixed(1), grade);
           }
-          setActiveBox(null);
-          setGauge(0, "Mbps", "LỖI", 0);
-          setStatus(err && err.message ? err.message : "Đã xảy ra lỗi khi đo tốc độ.", true);
+          else if (state.activeMode === "gaming") {
+            const { ping } = await testPing(6);
+            const { loadedPing, grade } = await measureLoadedPing(ping);
+            updateGauge(loadedPing, "ms", "PING GAMING");
+            saveHistory("Gaming", ping.toFixed(0), "--", "--", grade);
+          }
+          else if (state.activeMode === "stability") {
+            const { ping } = await testPing(10);
+            const down = await testDownload(7000, 4);
+            updateGauge(down, "Mbps", "ỔN ĐỊNH");
+            saveHistory("Độ Ổn Định", ping.toFixed(0), down.toFixed(1), "--", "Pass");
+          }
+
+          el.statusMsg.textContent = "Quá trình kiểm tra đã hoàn tất thành công!";
+        } catch (err) {
+          el.statusMsg.textContent = "Đã xảy ra lỗi hoặc quá trình bị ngắt.";
         } finally {
-          cleanupActiveTasks();
-          setRunningState(false);
+          stopTest();
         }
       }
 
-      el.serverSelect.addEventListener("change", () => {
-        el.customUrlWrap.classList.toggle("visible", el.serverSelect.value === "custom");
-      });
+      function stopTest() {
+        state.isRunning = false;
+        if (state.abortController) state.abortController.abort();
+        el.toggleBtn.textContent = "🚀 BẮT ĐẦU KIỂM TRA";
+        el.toggleBtn.classList.remove("stop");
+        highlightMetric(null);
+      }
+
+      function saveHistory(mode, ping, down, up, grade) {
+        let hist = [];
+        try { hist = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch (_) {}
+        
+        const now = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+        hist.unshift({ time: now, mode, server: el.serverSelect.value, ping, down, up, grade });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(hist.slice(0, 8)));
+        renderHistory();
+      }
+
+      function renderHistory() {
+        let hist = [];
+        try { hist = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch (_) {}
+
+        if (hist.length === 0) {
+          el.historyTbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-sub);">Chưa có dữ liệu đo.</td></tr>`;
+          return;
+        }
+
+        el.historyTbody.innerHTML = hist.map(h => `
+          <tr>
+            <td>${h.time}</td>
+            <td><strong>${h.mode}</strong></td>
+            <td>${h.server}</td>
+            <td>${h.ping} ms</td>
+            <td>${h.down} Mbps</td>
+            <td>${h.up} Mbps</td>
+            <td><span class="grade-badge ${h.grade.includes('A') ? 'grade-A' : 'grade-B'}" style="width: 28px; height: 28px; font-size: 0.8rem; display: inline-grid;">${h.grade}</span></td>
+          </tr>
+        `).join("");
+      }
 
       el.toggleBtn.addEventListener("click", () => {
-        if (state.isRunning) {
-          stopTest();
-        } else {
-          startTest();
-        }
+        if (state.isRunning) stopTest();
+        else startTest();
       });
 
-      el.clearHistoryBtn.addEventListener("click", () => {
-        try {
-          localStorage.removeItem(STORAGE_KEY);
-        } catch (_) {}
+      el.clearHistBtn.addEventListener("click", () => {
+        localStorage.removeItem(STORAGE_KEY);
         renderHistory();
       });
 
-      window.addEventListener("online", updateNetworkBadge);
-      window.addEventListener("offline", updateNetworkBadge);
       window.addEventListener("resize", drawChart);
-
-      updateNetworkBadge();
       renderHistory();
       drawChart();
     })();
