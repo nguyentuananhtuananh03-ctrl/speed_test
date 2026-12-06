@@ -1,1090 +1,1485 @@
 <!DOCTYPE html>
-<html lang="vi" class="dark">
+<html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VMOS Cloud Mail & Auto OTP</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & JetBrains Mono -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    }
-                }
-            }
-        };
-    </script>
-    <style>
-        /* Tùy chỉnh thanh cuộn dịu mắt */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #060d14;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #1e3338;
-            border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #2d4c52;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kiểm Tra Tốc Độ Mạng - SpeedTest Pro</title>
+  <style>
+    :root {
+      --bg-main: #0b1020;
+      --bg-card: rgba(20, 28, 52, 0.78);
+      --bg-card-soft: rgba(255, 255, 255, 0.04);
+      --border: rgba(255, 255, 255, 0.1);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --cyan: #22d3ee;
+      --blue: #3b82f6;
+      --pink: #f472b6;
+      --purple: #a855f7;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #fb7185;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
 
-        /* Hiệu ứng kính mờ xanh ngọc / xanh lá */
-        .glass-panel {
-            background: rgba(10, 22, 27, 0.72);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-        }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-        @keyframes softPulse {
-            0%, 100% {
-                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.25);
-            }
-            50% {
-                box-shadow: 0 0 28px 2px rgba(20, 184, 166, 0.22);
-            }
-        }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(34, 211, 238, 0.16), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.16), transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(244, 114, 182, 0.12), transparent 45%),
+        var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 24px 16px 48px;
+    }
 
-        .otp-highlight-card {
-            animation: softPulse 2.4s infinite ease-in-out;
-        }
-    </style>
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 22px;
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #06101f;
+      box-shadow: 0 8px 20px rgba(34, 211, 238, 0.3);
+    }
+
+    .brand h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .net-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--bg-card-soft);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+    }
+
+    .dot.offline {
+      background: var(--red);
+      box-shadow: 0 0 10px var(--red);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 860px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .server-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    select,
+    input[type="url"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(9, 13, 28, 0.85);
+      color: var(--text-main);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    select:focus,
+    input[type="url"]:focus {
+      border-color: var(--cyan);
+    }
+
+    .custom-url-wrap {
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .custom-url-wrap.visible {
+      display: block;
+    }
+
+    .btn-primary {
+      border: none;
+      cursor: pointer;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #06101f;
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      box-shadow: 0 10px 25px rgba(34, 211, 238, 0.28);
+      transition: transform 0.15s ease, filter 0.2s ease;
+      min-width: 155px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary.stop {
+      background: linear-gradient(135deg, var(--red), #ef4444);
+      color: #fff;
+      box-shadow: 0 10px 25px rgba(251, 113, 133, 0.28);
+    }
+
+    .btn-secondary {
+      border: 1px solid var(--border);
+      background: var(--bg-card-soft);
+      color: var(--text-muted);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-main);
+    }
+
+    .gauge-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 0 6px;
+    }
+
+    .gauge-svg {
+      width: 100%;
+      max-width: 320px;
+      height: auto;
+      overflow: visible;
+    }
+
+    .gauge-track {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.08);
+      stroke-width: 16;
+      stroke-linecap: round;
+    }
+
+    .gauge-progress {
+      fill: none;
+      stroke: url(#gaugeGrad);
+      stroke-width: 16;
+      stroke-linecap: round;
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+      transition: stroke-dashoffset 0.18s linear;
+      filter: drop-shadow(0 0 12px rgba(34, 211, 238, 0.45));
+    }
+
+    .gauge-center {
+      position: absolute;
+      top: 53%;
+      left: 50%;
+      transform: translate(-50%, -45%);
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .phase-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 4px;
+    }
+
+    .speed-value {
+      font-size: 2.8rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .speed-unit {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .status-text {
+      margin-top: 4px;
+      min-height: 22px;
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .status-text.error {
+      color: var(--red);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .metric-box {
+      background: var(--bg-card-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      transition: border-color 0.2s ease;
+    }
+
+    .metric-box.active {
+      border-color: var(--cyan);
+      background: rgba(34, 211, 238, 0.07);
+    }
+
+    .metric-title {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    .metric-val {
+      font-size: 1.55rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-left: 4px;
+      font-weight: 500;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 10px;
+    }
+
+    .chart-header h2,
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .legend {
+      display: flex;
+      gap: 14px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+    }
+
+    .chart-box {
+      width: 100%;
+      height: 210px;
+      background: rgba(7, 11, 24, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .quality-list {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 500px) {
+      .quality-list {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .quality-item {
+      background: var(--bg-card-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
+
+    .pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: rgba(148, 163, 184, 0.16);
+      color: var(--text-muted);
+    }
+
+    .pill.good {
+      background: rgba(52, 211, 153, 0.16);
+      color: var(--green);
+    }
+
+    .pill.warn {
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--amber);
+    }
+
+    .pill.bad {
+      background: rgba(251, 113, 133, 0.16);
+      color: var(--red);
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .empty-row {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 18px;
+    }
+
+    .footnote {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+      opacity: 0.9;
+    }
+  </style>
 </head>
-<body class="bg-[#050c11] text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-emerald-400 selection:text-slate-950 overflow-x-hidden">
-
-    <!-- Nền ánh sáng xanh ngọc / xanh lá dịu mắt -->
-    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
-        <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[560px] h-[340px] rounded-full bg-emerald-500/12 blur-3xl"></div>
-        <div class="absolute bottom-0 -left-20 w-[380px] h-[320px] rounded-full bg-teal-500/10 blur-3xl"></div>
-        <div class="absolute top-1/2 -right-24 w-[320px] h-[320px] rounded-full bg-cyan-500/8 blur-3xl"></div>
-    </div>
-
-    <!-- THANH ĐIỀU HƯỚNG TRÊN CÙNG -->
-    <header class="sticky top-0 z-30 glass-panel border-b border-emerald-900/50">
-        <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
-            <!-- Tên ứng dụng & trạng thái kết nối -->
-            <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
-                    <i data-lucide="mail-check" class="w-5 h-5 text-slate-950 stroke-[2.4]"></i>
-                </div>
-                <div class="min-w-0">
-                    <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">
-                        VMOS <span class="text-emerald-400">TempMail &amp; Auto OTP</span>
-                    </h1>
-                    <div class="flex items-center gap-1.5 mt-0.5">
-                        <span id="statusDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-                        <span id="connectionStatusText" class="text-[11px] sm:text-xs font-medium text-emerald-200/80 truncate">
-                            Đang khởi tạo địa chỉ email...
-                        </span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Nút truy cập VMOS Cloud -->
-            <a href="https://cloud.vmoscloud.com" target="_blank" rel="noopener noreferrer"
-               class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-300 hover:brightness-105 active:scale-[0.98] text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 transition-all shrink-0">
-                <i data-lucide="external-link" class="w-4 h-4 stroke-[2.4]"></i>
-                <span>VMOS Cloud</span>
-            </a>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon">⚡</div>
+        <div>
+          <h1>SpeedTest Pro</h1>
+          <p>Đo Ping, Jitter, Download &amp; Upload trực tiếp trên trình duyệt</p>
         </div>
+      </div>
+      <div class="net-badge">
+        <span class="dot" id="onlineDot"></span>
+        <span id="networkInfoText">Đang kiểm tra kết nối...</span>
+      </div>
     </header>
 
-    <!-- NỘI DUNG CHÍNH -->
-    <main class="relative z-10 flex-grow max-w-3xl w-full mx-auto px-4 py-5 space-y-5">
-
-        <!-- 1. KHỐI TẠO EMAIL TẠM THỜI -->
-        <section class="glass-panel border border-emerald-800/40 rounded-3xl p-4 sm:p-6 shadow-xl space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                    <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
-                        <i data-lucide="at-sign" class="w-4 h-4 text-emerald-400"></i>
-                        <span>Email Tạm Thời</span>
-                    </h2>
-                    <p class="text-xs text-slate-400 mt-0.5">
-                        Tự động tạo khi mở trang, có chế độ dự phòng tên miền nhanh không lo kẹt lỗi.
-                    </p>
-                </div>
-
-                <!-- Chọn chế độ / nguồn -->
-                <div class="flex items-center gap-1 bg-[#061016]/90 p-1 rounded-xl border border-emerald-900/50">
-                    <button type="button" id="modeAutoApiBtn" onclick="setGenerationMode('auto_api')"
-                            class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition-all cursor-pointer">
-                        API Hộp Thư
-                    </button>
-                    <button type="button" id="modeQuickAddrBtn" onclick="setGenerationMode('quick_addr')"
-                            class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition-all cursor-pointer">
-                        Địa Chỉ Nhanh
-                    </button>
-                </div>
-            </div>
-
-            <!-- Chọn tên miền cho chế độ địa chỉ nhanh -->
-            <div id="quickDomainBar" class="hidden flex-wrap items-center justify-between gap-2 bg-[#061016]/75 border border-emerald-900/40 rounded-2xl px-3.5 py-2.5">
-                <span class="text-xs font-medium text-emerald-200/80">Tên miền dự phòng:</span>
-                <select id="quickDomainSelect" onchange="handleQuickDomainChange()"
-                        class="bg-[#0b1920] border border-emerald-800/60 text-emerald-300 text-xs font-mono font-semibold rounded-xl px-3 py-1.5 focus:outline-none focus:border-emerald-400 cursor-pointer">
-                    <option value="1secmail.com">@1secmail.com</option>
-                    <option value="1secmail.org">@1secmail.org</option>
-                    <option value="1secmail.net">@1secmail.net</option>
-                    <option value="yopmail.com">@yopmail.com</option>
-                </select>
-            </div>
-
-            <!-- Ô hiển thị email & nút thao tác -->
-            <div class="bg-[#061016]/95 border border-emerald-500/30 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="min-w-0 flex-1">
-                    <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400/85 mb-1">
-                        Địa chỉ hiện tại
-                    </div>
-                    <div id="currentEmailText" class="font-mono text-base sm:text-lg font-extrabold text-white break-all select-all">
-                        Đang tạo email...
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-2 shrink-0">
-                    <button type="button" id="copyEmailBtn" onclick="copyCurrentEmail()"
-                            class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-bold text-xs sm:text-sm transition-all cursor-pointer">
-                        <i data-lucide="copy" id="copyEmailIcon" class="w-4 h-4"></i>
-                        <span id="copyEmailLabel">Sao chép Email</span>
-                    </button>
-
-                    <button type="button" id="newEmailBtn" onclick="generateFreshEmail(true)"
-                            class="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-950/80 hover:bg-emerald-900/80 border border-emerald-700/50 text-emerald-200 font-bold text-xs sm:text-sm transition-all cursor-pointer">
-                        <i data-lucide="refresh-cw" id="newEmailIcon" class="w-4 h-4 text-emerald-400"></i>
-                        <span>Tạo Email Mới</span>
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <!-- 2. TRUNG TÂM AUTO CHECK OTP & GỬI KHI CÓ -->
-        <section id="otpCenterCard" class="glass-panel border border-emerald-800/40 rounded-3xl p-4 sm:p-6 shadow-xl space-y-4 otp-highlight-card">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                    <span class="relative flex h-2.5 w-2.5">
-                        <span id="pollPingDot" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                        <span id="pollSolidDot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
-                    </span>
-                    <span class="text-xs sm:text-sm font-extrabold text-white">
-                        Auto Check OTP
-                    </span>
-                    <span id="pollCountdownBadge" class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 font-mono text-[11px] font-bold text-emerald-300">
-                        4.0s
-                    </span>
-                </div>
-
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="checkInboxManually()"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-950/80 hover:bg-emerald-900/80 border border-emerald-700/50 text-emerald-200 text-xs font-bold transition-all cursor-pointer">
-                        <i data-lucide="search" class="w-3.5 h-3.5 text-emerald-400"></i>
-                        <span>Kiểm tra ngay</span>
-                    </button>
-
-                    <button type="button" id="toggleAutoPollBtn" onclick="toggleAutoPoll()"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition-all cursor-pointer">
-                        <i data-lucide="pause" id="toggleAutoPollIcon" class="w-3.5 h-3.5"></i>
-                        <span id="toggleAutoPollLabel">Đang bật</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Thanh tiến trình đếm ngược 4 giây -->
-            <div class="w-full h-1.5 bg-[#061016] rounded-full overflow-hidden border border-emerald-950">
-                <div id="pollProgressBar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-300 transition-all duration-100 ease-linear" style="width: 100%;"></div>
-            </div>
-
-            <!-- Khung hiển thị mã OTP nổi bật -->
-            <div class="bg-[#061016]/95 border border-emerald-800/40 rounded-2xl p-5 text-center space-y-3">
-                <div id="otpSourceInfo" class="text-xs font-medium text-slate-400">
-                    Đang lắng nghe thư mới hoặc mã xác thực (4–8 ký tự)...
-                </div>
-
-                <div id="detectedOtpDisplay" class="font-mono text-4xl sm:text-5xl font-black tracking-[0.22em] text-emerald-300/45 select-all py-1">
-                    ------
-                </div>
-
-                <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
-                    <button type="button" id="copyOtpBtn" onclick="copyDetectedOtp()" disabled
-                            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-400 disabled:bg-slate-800 disabled:text-slate-500 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs sm:text-sm transition-all cursor-pointer disabled:cursor-not-allowed">
-                        <i data-lucide="clipboard-check" class="w-4 h-4"></i>
-                        <span>Sao chép OTP</span>
-                    </button>
-
-                    <button type="button" onclick="enableAlertsAndTestSound()"
-                            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-950/70 hover:bg-emerald-900/70 border border-emerald-800/50 text-emerald-200 font-semibold text-xs transition-all cursor-pointer">
-                        <i data-lucide="bell-ring" class="w-4 h-4 text-emerald-400"></i>
-                        <span>Bật Chuông &amp; Thông báo</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Cài đặt gửi tự động về Discord Webhook -->
-            <div class="bg-[#061016]/75 border border-emerald-900/45 rounded-2xl p-3.5 sm:p-4 space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                        <i data-lucide="send" class="w-4 h-4 text-emerald-400"></i>
-                        <span class="text-xs sm:text-sm font-bold text-white">Gửi tự động về Discord Webhook</span>
-                    </div>
-
-                    <label class="inline-flex items-center gap-2 text-xs font-semibold text-emerald-200 cursor-pointer select-none">
-                        <input type="checkbox" id="autoSendWebhookCheckbox" onchange="toggleAutoSendWebhook()"
-                               class="w-4 h-4 rounded accent-emerald-400 cursor-pointer">
-                        <span>Tự gửi khi có OTP</span>
-                    </label>
-                </div>
-
-                <div class="flex flex-col sm:flex-row gap-2">
-                    <input type="url" id="discordWebhookInput" onchange="saveWebhookSettings()" oninput="saveWebhookSettings()"
-                           placeholder="https://discord.com/api/webhooks/..."
-                           class="flex-1 bg-[#0b1920] border border-emerald-900/60 focus:border-emerald-400 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none">
-
-                    <button type="button" onclick="sendTestWebhook()"
-                            class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-950 hover:bg-emerald-900 border border-emerald-700/50 text-emerald-200 font-bold text-xs transition-all shrink-0 cursor-pointer">
-                        <i data-lucide="zap" class="w-3.5 h-3.5 text-emerald-400"></i>
-                        <span>Test gửi thử</span>
-                    </button>
-                </div>
-            </div>
-        </section>
-
-        <!-- 3. KIỂM TRA / DÁN NỘI DUNG EMAIL THỦ CÔNG -->
-        <section class="glass-panel border border-emerald-800/40 rounded-3xl p-4 sm:p-6 shadow-xl space-y-3">
-            <div class="flex items-center justify-between gap-2">
-                <div>
-                    <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
-                        <i data-lucide="file-text" class="w-4 h-4 text-emerald-400"></i>
-                        <span>Kiểm tra / Dán nội dung email thủ công</span>
-                    </h2>
-                    <p class="text-xs text-slate-400 mt-0.5">
-                        Dán nội dung email từ bên ngoài để tự tách OTP ngay lập tức và gửi đi nếu đã bật Webhook.
-                    </p>
-                </div>
-            </div>
-
-            <textarea id="manualEmailInput" rows="3"
-                      placeholder="Ví dụ: Mã xác nhận VMOS Cloud của bạn là 482910. Vui lòng không chia sẻ mã này..."
-                      class="w-full bg-[#061016]/90 border border-emerald-900/60 focus:border-emerald-400 rounded-2xl p-3.5 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none resize-y"></textarea>
-
-            <div class="flex flex-wrap items-center justify-end gap-2">
-                <button type="button" onclick="clearManualInput()"
-                        class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/70 text-slate-300 text-xs font-bold transition-all cursor-pointer">
-                    Xóa nội dung
-                </button>
-                <button type="button" onclick="extractOtpFromManualInput()"
-                        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm transition-all cursor-pointer">
-                    <i data-lucide="sparkles" class="w-4 h-4"></i>
-                    <span>Tách OTP &amp; Xử lý</span>
-                </button>
-            </div>
-        </section>
-
-        <!-- 4. DANH SÁCH THƯ ĐẾN -->
-        <section class="glass-panel border border-emerald-800/40 rounded-3xl p-4 sm:p-6 shadow-xl space-y-3">
-            <div class="flex items-center justify-between gap-2">
-                <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
-                    <i data-lucide="inbox" class="w-4 h-4 text-emerald-400"></i>
-                    <span>Hộp thư đến (<span id="inboxTotalCount">0</span>)</span>
-                </h2>
-                <span id="inboxHintText" class="text-[11px] sm:text-xs text-slate-400">
-                    Chạm vào thư để xem đầy đủ
-                </span>
-            </div>
-
-            <div id="inboxContainer" class="space-y-2.5">
-                <div class="border border-dashed border-emerald-900/60 rounded-2xl p-6 text-center space-y-1.5">
-                    <p class="text-xs sm:text-sm font-semibold text-emerald-200/80">Chưa có thư mới</p>
-                    <p class="text-xs text-slate-400">
-                        Dùng email ở trên để đăng ký trên VMOS Cloud, hệ thống sẽ tự động quét thư mỗi 4 giây.
-                    </p>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- MODAL XEM CHI TIẾT EMAIL -->
-    <div id="messageModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="glass-panel border border-emerald-800/50 rounded-3xl max-w-xl w-full max-h-[82vh] flex flex-col overflow-hidden shadow-2xl">
-            <div class="p-4 sm:p-5 border-b border-emerald-900/50 flex items-start justify-between gap-3">
-                <div class="min-w-0">
-                    <h3 id="modalMsgSubject" class="text-sm sm:text-base font-extrabold text-white break-words">Tiêu đề thư</h3>
-                    <p id="modalMsgMeta" class="text-xs text-emerald-300/80 font-mono mt-1 break-all">Người gửi</p>
-                </div>
-                <button type="button" onclick="closeMessageModal()"
-                        class="p-2 rounded-xl bg-emerald-950/80 hover:bg-emerald-900 text-emerald-200 cursor-pointer shrink-0">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-            <div id="modalMsgBody" class="p-4 sm:p-5 overflow-y-auto text-xs sm:text-sm text-slate-200 whitespace-pre-wrap break-words leading-relaxed flex-1">
-            </div>
-            <div class="p-3.5 border-t border-emerald-900/50 flex justify-end">
-                <button type="button" onclick="closeMessageModal()"
-                        class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm cursor-pointer">
-                    Đóng
-                </button>
-            </div>
+    <div class="main-grid">
+      <section class="card">
+        <div class="controls">
+          <div class="server-group">
+            <label for="serverSelect">Máy chủ đo</label>
+            <select id="serverSelect">
+              <option value="cloudflare">Cloudflare Global (Đầy đủ Ping / Down / Up)</option>
+              <option value="jsdelivr">jsDelivr CDN (Dự phòng Ping &amp; Download)</option>
+              <option value="custom">URL tùy chỉnh (Chỉ đo Ping &amp; Download)</option>
+            </select>
+          </div>
+          <button id="toggleBtn" class="btn-primary" type="button">Bắt đầu đo</button>
         </div>
+
+        <div id="customUrlWrap" class="custom-url-wrap">
+          <label for="customUrlInput">URL tệp thử nghiệm (Cần máy chủ bật CORS)</label>
+          <input
+            id="customUrlInput"
+            type="url"
+            placeholder="https://example.com/test-file.bin"
+          />
+        </div>
+
+        <div class="gauge-wrap">
+          <svg class="gauge-svg" viewBox="0 0 260 175" aria-hidden="true">
+            <defs>
+              <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#22d3ee" />
+                <stop offset="55%" stop-color="#3b82f6" />
+                <stop offset="100%" stop-color="#f472b6" />
+              </linearGradient>
+            </defs>
+            <path
+              class="gauge-track"
+              pathLength="100"
+              d="M 30 148 A 105 105 0 1 1 230 148"
+            />
+            <path
+              id="gaugeProgress"
+              class="gauge-progress"
+              pathLength="100"
+              d="M 30 148 A 105 105 0 1 1 230 148"
+            />
+          </svg>
+          <div class="gauge-center">
+            <div id="phaseLabel" class="phase-label">Sẵn sàng</div>
+            <div id="liveSpeed" class="speed-value">0.00</div>
+            <div id="liveUnit" class="speed-unit">Mbps</div>
+          </div>
+        </div>
+
+        <div id="statusText" class="status-text">Nhấn "Bắt đầu đo" để kiểm tra đường truyền mạng của bạn.</div>
+
+        <div class="metrics-grid">
+          <div class="metric-box" id="boxPing">
+            <div class="metric-title">Độ trễ (Ping)</div>
+            <div class="metric-val"><span id="pingVal">--</span><span class="metric-sub">ms</span></div>
+          </div>
+          <div class="metric-box" id="boxJitter">
+            <div class="metric-title">Dao động (Jitter)</div>
+            <div class="metric-val"><span id="jitterVal">--</span><span class="metric-sub">ms</span></div>
+          </div>
+          <div class="metric-box" id="boxDown">
+            <div class="metric-title">Tải xuống (Download)</div>
+            <div class="metric-val"><span id="downVal">--</span><span class="metric-sub">Mbps</span></div>
+          </div>
+          <div class="metric-box" id="boxUp">
+            <div class="metric-title">Tải lên (Upload)</div>
+            <div class="metric-val"><span id="upVal">--</span><span class="metric-sub">Mbps</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="chart-header">
+          <h2>Biểu đồ thời gian thực</h2>
+          <div class="legend">
+            <span class="legend-item">
+              <span class="legend-swatch" style="background: var(--cyan);"></span>Download
+            </span>
+            <span class="legend-item">
+              <span class="legend-swatch" style="background: var(--pink);"></span>Upload
+            </span>
+          </div>
+        </div>
+
+        <div class="chart-box">
+          <canvas id="speedChart"></canvas>
+        </div>
+
+        <h2 class="section-title" style="margin-top: 18px;">Đánh giá trải nghiệm</h2>
+        <div class="quality-list">
+          <div class="quality-item">
+            <span>Xem Video 4K</span>
+            <span id="q4k" class="pill">Chờ đo</span>
+          </div>
+          <div class="quality-item">
+            <span>Chơi Game Online</span>
+            <span id="qGame" class="pill">Chờ đo</span>
+          </div>
+          <div class="quality-item">
+            <span>Họp Video HD</span>
+            <span id="qCall" class="pill">Chờ đo</span>
+          </div>
+          <div class="quality-item">
+            <span>Tải File Lớn</span>
+            <span id="qFile" class="pill">Chờ đo</span>
+          </div>
+        </div>
+      </section>
     </div>
 
-    <!-- THÔNG BÁO TOAST -->
-    <div id="toastArea" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+    <section class="card">
+      <div class="history-header">
+        <h2 class="section-title">Lịch sử đo gần đây</h2>
+        <button id="clearHistoryBtn" class="btn-secondary" type="button">Xóa lịch sử</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Thời gian</th>
+              <th>Máy chủ</th>
+              <th>Ping</th>
+              <th>Jitter</th>
+              <th>Download</th>
+              <th>Upload</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody">
+            <tr>
+              <td colspan="6" class="empty-row">Chưa có dữ liệu đo nào.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
 
-    <script>
-        // Khởi tạo icon Lucide
-        lucide.createIcons();
+    <p class="footnote">
+      Lưu ý: Kết quả đo qua trình duyệt có thể chênh lệch nhẹ so với ứng dụng native do giới hạn luồng HTTP, VPN, tiện ích mở rộng hoặc chính sách CORS của mạng.
+    </p>
+  </div>
 
-        // Các nguồn API hỗ trợ thử tuần tự & dự phòng an toàn
-        const API_SOURCES = [
-            { id: 'mailtm', name: 'Mail.tm', baseUrl: 'https://api.mail.tm' },
-            { id: 'mailgw', name: 'Mail.gw', baseUrl: 'https://api.mail.gw' },
-            { id: '1secmail', name: '1SecMail', baseUrl: 'https://www.1secmail.com/api/v1/' }
-        ];
+  <script>
+    (() => {
+      "use strict";
 
-        const QUICK_DOMAINS = ['1secmail.com', '1secmail.org', '1secmail.net', 'yopmail.com'];
+      const STORAGE_KEY = "speedtest_pro_history_v1";
+      const TEST_DURATION_MS = 8000;
+      const WARMUP_MS = 1400;
+      const PING_ROUNDS = 7;
 
-        // Trạng thái ứng dụng
-        const appState = {
-            generationMode: 'auto_api', // 'auto_api' | 'quick_addr'
-            activeApiSource: null,      // lưu nguồn API đang hoạt động nếu tạo thành công
-            quickDomain: localStorage.getItem('vmos_quick_domain') || '1secmail.com',
-            email: '',
-            password: '',
-            token: '',
-            messages: [],
-            seenMessageIds: new Set(),
-            latestOtp: '',
-            sentWebhookOtps: new Set(),
-            autoPollEnabled: true,
-            pollIntervalMs: 4000,
-            remainingMs: 4000,
-            pollTimer: null,
-            webhookUrl: localStorage.getItem('vmos_discord_webhook') || '',
-            autoSendWebhook: localStorage.getItem('vmos_auto_send_webhook') === 'true',
-            audioContext: null
-        };
+      const el = {
+        onlineDot: document.getElementById("onlineDot"),
+        networkInfoText: document.getElementById("networkInfoText"),
+        serverSelect: document.getElementById("serverSelect"),
+        customUrlWrap: document.getElementById("customUrlWrap"),
+        customUrlInput: document.getElementById("customUrlInput"),
+        toggleBtn: document.getElementById("toggleBtn"),
+        gaugeProgress: document.getElementById("gaugeProgress"),
+        phaseLabel: document.getElementById("phaseLabel"),
+        liveSpeed: document.getElementById("liveSpeed"),
+        liveUnit: document.getElementById("liveUnit"),
+        statusText: document.getElementById("statusText"),
+        pingVal: document.getElementById("pingVal"),
+        jitterVal: document.getElementById("jitterVal"),
+        downVal: document.getElementById("downVal"),
+        upVal: document.getElementById("upVal"),
+        boxPing: document.getElementById("boxPing"),
+        boxJitter: document.getElementById("boxJitter"),
+        boxDown: document.getElementById("boxDown"),
+        boxUp: document.getElementById("boxUp"),
+        speedChart: document.getElementById("speedChart"),
+        q4k: document.getElementById("q4k"),
+        qGame: document.getElementById("qGame"),
+        qCall: document.getElementById("qCall"),
+        qFile: document.getElementById("qFile"),
+        historyBody: document.getElementById("historyBody"),
+        clearHistoryBtn: document.getElementById("clearHistoryBtn")
+      };
 
-        // Tham chiếu phần tử giao diện
-        const dom = {
-            statusDot: document.getElementById('statusDot'),
-            connectionStatusText: document.getElementById('connectionStatusText'),
-            modeAutoApiBtn: document.getElementById('modeAutoApiBtn'),
-            modeQuickAddrBtn: document.getElementById('modeQuickAddrBtn'),
-            quickDomainBar: document.getElementById('quickDomainBar'),
-            quickDomainSelect: document.getElementById('quickDomainSelect'),
-            currentEmailText: document.getElementById('currentEmailText'),
-            copyEmailIcon: document.getElementById('copyEmailIcon'),
-            copyEmailLabel: document.getElementById('copyEmailLabel'),
-            newEmailIcon: document.getElementById('newEmailIcon'),
-            pollPingDot: document.getElementById('pollPingDot'),
-            pollSolidDot: document.getElementById('pollSolidDot'),
-            pollCountdownBadge: document.getElementById('pollCountdownBadge'),
-            toggleAutoPollIcon: document.getElementById('toggleAutoPollIcon'),
-            toggleAutoPollLabel: document.getElementById('toggleAutoPollLabel'),
-            pollProgressBar: document.getElementById('pollProgressBar'),
-            otpSourceInfo: document.getElementById('otpSourceInfo'),
-            detectedOtpDisplay: document.getElementById('detectedOtpDisplay'),
-            copyOtpBtn: document.getElementById('copyOtpBtn'),
-            discordWebhookInput: document.getElementById('discordWebhookInput'),
-            autoSendWebhookCheckbox: document.getElementById('autoSendWebhookCheckbox'),
-            manualEmailInput: document.getElementById('manualEmailInput'),
-            inboxTotalCount: document.getElementById('inboxTotalCount'),
-            inboxHintText: document.getElementById('inboxHintText'),
-            inboxContainer: document.getElementById('inboxContainer'),
-            messageModal: document.getElementById('messageModal'),
-            modalMsgSubject: document.getElementById('modalMsgSubject'),
-            modalMsgMeta: document.getElementById('modalMsgMeta'),
-            modalMsgBody: document.getElementById('modalMsgBody'),
-            toastArea: document.getElementById('toastArea')
-        };
+      const state = {
+        isRunning: false,
+        abortControllers: new Set(),
+        activeXhrs: new Set(),
+        activeTimers: new Set(),
+        downloadSeries: [],
+        uploadSeries: []
+      };
 
-        // Tạo chuỗi ngẫu nhiên thân thiện
-        function createRandomAlias(length = 10) {
-            const alphabet = 'abcdefghjkmnpqrstuvwxyz23456789';
-            let result = 'vmos_';
-            for (let i = 0; i < length; i++) {
-                result += alphabet.charAt(Math.floor(Math.random() * alphabet.length));
-            }
-            return result;
+      function updateNetworkBadge() {
+        const online = navigator.onLine;
+        el.onlineDot.classList.toggle("offline", !online);
+
+        if (!online) {
+          el.networkInfoText.textContent = "Đang ngoại tuyến (Offline)";
+          return;
         }
 
-        // Cập nhật trạng thái kết nối hiển thị rõ ràng, dịu mắt
-        function updateStatusBadge(tone, text) {
-            dom.connectionStatusText.textContent = text;
-            if (tone === 'live') {
-                dom.statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
-            } else if (tone === 'syncing') {
-                dom.statusDot.className = 'w-2 h-2 rounded-full bg-teal-300 animate-pulse shrink-0';
-            } else {
-                dom.statusDot.className = 'w-2 h-2 rounded-full bg-amber-300 shrink-0';
-            }
+        const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        if (conn) {
+          const parts = [];
+          if (conn.effectiveType) parts.push(conn.effectiveType.toUpperCase());
+          if (typeof conn.downlink === "number" && conn.downlink > 0) {
+            parts.push("Ước tính ~" + conn.downlink + " Mbps");
+          }
+          if (typeof conn.rtt === "number" && conn.rtt > 0) {
+            parts.push("RTT ~" + conn.rtt + " ms");
+          }
+          el.networkInfoText.textContent = parts.length > 0 ? "Trực tuyến · " + parts.join(" · ") : "Trực tuyến";
+        } else {
+          el.networkInfoText.textContent = "Trực tuyến (Online)";
         }
-
-        // Chuyển giữa chế độ API Hộp Thư và Địa Chỉ Nhanh
-        function setGenerationMode(mode) {
-            appState.generationMode = mode;
-
-            if (mode === 'auto_api') {
-                dom.modeAutoApiBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition-all cursor-pointer';
-                dom.modeQuickAddrBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition-all cursor-pointer';
-                dom.quickDomainBar.classList.add('hidden');
-                dom.quickDomainBar.classList.remove('flex');
-                dom.inboxHintText.textContent = 'Chạm vào thư để xem đầy đủ';
-            } else {
-                dom.modeQuickAddrBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950 transition-all cursor-pointer';
-                dom.modeAutoApiBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition-all cursor-pointer';
-                dom.quickDomainBar.classList.remove('hidden');
-                dom.quickDomainBar.classList.add('flex');
-                dom.inboxHintText.textContent = 'Chế độ địa chỉ nhanh • Có thể dán thư thủ công';
-            }
-
-            generateFreshEmail(false);
-        }
-
-        function handleQuickDomainChange() {
-            appState.quickDomain = dom.quickDomainSelect.value;
-            localStorage.setItem('vmos_quick_domain', appState.quickDomain);
-            if (appState.generationMode === 'quick_addr') {
-                generateFreshEmail(true);
-            }
-        }
-
-        // Xóa dữ liệu hộp thư cũ khi tạo địa chỉ mới
-        function resetInboxForNewEmail() {
-            appState.messages = [];
-            appState.seenMessageIds.clear();
-            appState.token = '';
-            appState.password = '';
-            renderInboxList();
-        }
-
-        // Tạo email mới: tự thử qua các API trước, nếu lỗi/CORS/mạng chặn thì chuyển mượt sang chế độ địa chỉ nhanh
-        async function generateFreshEmail(showFeedback = false) {
-            dom.newEmailIcon.classList.add('animate-spin');
-            resetInboxForNewEmail();
-
-            if (appState.generationMode === 'quick_addr') {
-                const addr = `${createRandomAlias(8)}@${appState.quickDomain}`;
-                appState.email = addr;
-                appState.activeApiSource = null;
-                dom.currentEmailText.textContent = addr;
-                updateStatusBadge('fallback', `Chế độ địa chỉ nhanh (${appState.quickDomain})`);
-                if (showFeedback) {
-                    showToast(`Đã tạo địa chỉ mới: ${addr}`, 'success');
-                }
-                dom.newEmailIcon.classList.remove('animate-spin');
-                return;
-            }
-
-            updateStatusBadge('syncing', 'Đang kết nối API hộp thư...');
-            dom.currentEmailText.textContent = 'Đang khởi tạo...';
-
-            // Thử lần lượt các nguồn API có sẵn
-            for (const source of API_SOURCES) {
-                try {
-                    if (source.id === 'mailtm' || source.id === 'mailgw') {
-                        await createAccountViaDomainApi(source);
-                    } else if (source.id === '1secmail') {
-                        await createAccountVia1SecMail(source);
-                    }
-
-                    appState.activeApiSource = source;
-                    dom.currentEmailText.textContent = appState.email;
-                    updateStatusBadge('live', `Đang dùng API ${source.name}`);
-                    appState.remainingMs = appState.pollIntervalMs;
-
-                    if (showFeedback) {
-                        showToast(`Đã tạo email mới qua ${source.name}`, 'success');
-                    }
-
-                    // Kiểm tra hộp thư ngay sau khi tạo xong
-                    checkInboxManually(true);
-                    dom.newEmailIcon.classList.remove('animate-spin');
-                    return;
-                } catch (err) {
-                    console.warn(`Không thể tạo email từ ${source.name}:`, err.message || err);
-                }
-            }
-
-            // Dự phòng êm ái khi mọi API đều không phản hồi hoặc bị chặn CORS
-            const fallbackDomain = QUICK_DOMAINS.includes(appState.quickDomain) ? appState.quickDomain : '1secmail.com';
-            const fallbackEmail = `${createRandomAlias(8)}@${fallbackDomain}`;
-            appState.email = fallbackEmail;
-            appState.activeApiSource = null;
-            dom.currentEmailText.textContent = fallbackEmail;
-            updateStatusBadge('fallback', `Chế độ địa chỉ nhanh (${fallbackDomain})`);
-
-            if (showFeedback) {
-                showToast('API đang bận, đã chuyển sang địa chỉ nhanh để dùng ngay', 'info');
-            }
-            dom.newEmailIcon.classList.remove('animate-spin');
-        }
-
-        // Đăng ký tài khoản trên Mail.tm hoặc Mail.gw
-        async function createAccountViaDomainApi(source) {
-            const controller = new AbortController();
-            const timeout = setTimeout(() => controller.abort(), 5000);
-
-            try {
-                const domainResp = await fetch(`${source.baseUrl}/domains`, { signal: controller.signal });
-                if (!domainResp.ok) throw new Error('Lỗi tải tên miền');
-                const domainJson = await domainResp.json();
-                const list = domainJson['hydra:member'] || [];
-                const activeDomain = list.find(d => d.isActive !== false)?.domain || list[0]?.domain;
-                if (!activeDomain) throw new Error('Không có tên miền khả dụng');
-
-                const address = `${createRandomAlias(9)}@${activeDomain}`;
-                const password = `Pw_${createRandomAlias(12)}!9`;
-
-                const createResp = await fetch(`${source.baseUrl}/accounts`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ address, password }),
-                    signal: controller.signal
-                });
-                if (!createResp.ok) throw new Error('Không tạo được tài khoản');
-
-                const tokenResp = await fetch(`${source.baseUrl}/token`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ address, password }),
-                    signal: controller.signal
-                });
-                if (!tokenResp.ok) throw new Error('Không lấy được token');
-                const tokenJson = await tokenResp.json();
-                if (!tokenJson.token) throw new Error('Token trống');
-
-                appState.email = address;
-                appState.password = password;
-                appState.token = tokenJson.token;
-            } finally {
-                clearTimeout(timeout);
-            }
-        }
-
-        // Tạo địa chỉ ngẫu nhiên qua 1SecMail
-        async function createAccountVia1SecMail(source) {
-            const controller = new AbortController();
-            const timeout = setTimeout(() => controller.abort(), 5000);
-
-            try {
-                const resp = await fetch(`${source.baseUrl}?action=genRandomMailbox&count=1`, { signal: controller.signal });
-                if (!resp.ok) throw new Error('Lỗi kết nối 1SecMail');
-                const data = await resp.json();
-                if (!Array.isArray(data) || !data[0]) throw new Error('Không nhận được email');
-
-                appState.email = data[0];
-                appState.token = '';
-                appState.password = '';
-            } finally {
-                clearTimeout(timeout);
-            }
-        }
-
-        // Tự động kiểm tra hộp thư định kỳ mỗi 4 giây
-        function startPollingLoop() {
-            if (appState.pollTimer) clearInterval(appState.pollTimer);
-            const tickMs = 100;
-
-            appState.pollTimer = setInterval(() => {
-                if (!appState.autoPollEnabled) return;
-
-                appState.remainingMs -= tickMs;
-                if (appState.remainingMs <= 0) {
-                    appState.remainingMs = appState.pollIntervalMs;
-                    checkInboxManually(true);
-                }
-
-                const percent = Math.max(0, Math.min(100, (appState.remainingMs / appState.pollIntervalMs) * 100));
-                dom.pollProgressBar.style.width = `${percent}%`;
-                dom.pollCountdownBadge.textContent = `${(appState.remainingMs / 1000).toFixed(1)}s`;
-            }, tickMs);
-        }
-
-        function toggleAutoPoll() {
-            appState.autoPollEnabled = !appState.autoPollEnabled;
-            if (appState.autoPollEnabled) {
-                dom.toggleAutoPollLabel.textContent = 'Đang bật';
-                dom.toggleAutoPollIcon.setAttribute('data-lucide', 'pause');
-                dom.pollPingDot.classList.remove('hidden');
-                dom.pollSolidDot.className = 'relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400';
-                showToast('Đã bật tự động kiểm tra OTP mỗi 4 giây', 'success');
-            } else {
-                dom.toggleAutoPollLabel.textContent = 'Đang tắt';
-                dom.toggleAutoPollIcon.setAttribute('data-lucide', 'play');
-                dom.pollPingDot.classList.add('hidden');
-                dom.pollSolidDot.className = 'relative inline-flex rounded-full h-2.5 w-2.5 bg-slate-500';
-                dom.pollCountdownBadge.textContent = 'Tắt';
-                showToast('Đã tạm dừng tự động kiểm tra', 'info');
-            }
-            lucide.createIcons();
-        }
-
-        // Kiểm tra hộp thư ngay lập tức
-        async function checkInboxManually(silent = false) {
-            if (!appState.activeApiSource || !appState.email) {
-                if (!silent) {
-                    showToast('Đang ở chế độ địa chỉ nhanh — bạn có thể dán nội dung email bên dưới để tách OTP', 'info');
-                }
-                return;
-            }
-
-            try {
-                if (appState.activeApiSource.id === 'mailtm' || appState.activeApiSource.id === 'mailgw') {
-                    await fetchDomainApiMessages(appState.activeApiSource);
-                } else if (appState.activeApiSource.id === '1secmail') {
-                    await fetch1SecMailMessages(appState.activeApiSource);
-                }
-
-                if (!silent) {
-                    showToast('Đã kiểm tra hộp thư mới nhất', 'info');
-                }
-            } catch (err) {
-                if (!silent) {
-                    showToast('Chưa tải được hộp thư mới, hệ thống sẽ tiếp tục thử lại', 'info');
-                }
-            }
-        }
-
-        async function fetchDomainApiMessages(source) {
-            if (!appState.token) return;
-            const resp = await fetch(`${source.baseUrl}/messages`, {
-                headers: { Authorization: `Bearer ${appState.token}` }
-            });
-            if (!resp.ok) return;
-            const json = await resp.json();
-            const items = json['hydra:member'] || [];
-
-            for (const item of items) {
-                if (!item.id || appState.seenMessageIds.has(item.id)) continue;
-                const detailResp = await fetch(`${source.baseUrl}/messages/${item.id}`, {
-                    headers: { Authorization: `Bearer ${appState.token}` }
-                });
-                if (!detailResp.ok) continue;
-                const detail = await detailResp.json();
-                const plainText = detail.text || stripHtmlTags(Array.isArray(detail.html) ? detail.html.join('\n') : (detail.html || ''));
-                ingestIncomingMessage({
-                    id: String(detail.id),
-                    from: detail.from?.address || 'Không rõ người gửi',
-                    subject: detail.subject || '(Không có tiêu đề)',
-                    time: detail.createdAt ? new Date(detail.createdAt).toLocaleTimeString('vi-VN') : 'Vừa xong',
-                    body: plainText
-                });
-            }
-        }
-
-        async function fetch1SecMailMessages(source) {
-            const parts = appState.email.split('@');
-            if (parts.length !== 2) return;
-            const [login, domain] = parts;
-
-            const resp = await fetch(`${source.baseUrl}?action=getMessages&login=${encodeURIComponent(login)}&domain=${encodeURIComponent(domain)}`);
-            if (!resp.ok) return;
-            const list = await resp.json();
-            if (!Array.isArray(list)) return;
-
-            for (const msg of list) {
-                const msgId = String(msg.id);
-                if (appState.seenMessageIds.has(msgId)) continue;
-                const detailResp = await fetch(`${source.baseUrl}?action=readMessage&login=${encodeURIComponent(login)}&domain=${encodeURIComponent(domain)}&id=${encodeURIComponent(msg.id)}`);
-                if (!detailResp.ok) continue;
-                const detail = await detailResp.json();
-                const plainText = detail.textBody || stripHtmlTags(detail.htmlBody || '');
-                ingestIncomingMessage({
-                    id: msgId,
-                    from: detail.from || 'Không rõ người gửi',
-                    subject: detail.subject || '(Không có tiêu đề)',
-                    time: detail.date ? (detail.date.split(' ')[1] || detail.date) : 'Vừa xong',
-                    body: plainText
-                });
-            }
-        }
-
-        function stripHtmlTags(html) {
-            const temp = document.createElement('div');
-            temp.innerHTML = html;
-            return (temp.textContent || temp.innerText || '').replace(/\s+/g, ' ').trim();
-        }
-
-        // Xử lý khi có thư mới
-        function ingestIncomingMessage(msg) {
-            appState.seenMessageIds.add(msg.id);
-            appState.messages.unshift(msg);
-            renderInboxList();
-
-            const extracted = findOtpInText(`${msg.subject}\n${msg.body}`);
-            if (extracted) {
-                handleOtpDetected(extracted, `Nhận từ: ${msg.from}`, msg.subject);
-            } else {
-                playGentleAlertSound();
-                showToast(`Có thư mới từ ${msg.from}`, 'info');
-            }
-        }
-
-        // Tách mã OTP (4–8 chữ số hoặc mã xác thực từ tiêu đề/nội dung thư)
-        function findOtpInText(rawText) {
-            if (!rawText || typeof rawText !== 'string') return '';
-
-            // 1. Ưu tiên mã đi kèm từ khóa xác thực
-            const contextualPattern = /(?:otp|code|verification|verify|mã|xác nhận|xác thực|pin|passcode|vmos)[\s:is là\-]*([A-Za-z0-9]{4,8})\b/i;
-            const ctxMatch = rawText.match(contextualPattern);
-            if (ctxMatch && ctxMatch[1]) {
-                const candidate = ctxMatch[1];
-                const ignoredWords = ['CODE', 'MAIL', 'VMOS', 'CLOUD', 'YOUR', 'THIS', 'FROM', 'WITH', 'HERE', 'LOGIN', 'EMAIL', 'VERIFY'];
-                if (/\d/.test(candidate) && !ignoredWords.includes(candidate.toUpperCase())) {
-                    return candidate.toUpperCase();
-                }
-            }
-
-            // 2. Ưu tiên mã 6 chữ số phổ biến
-            const sixDigitMatch = rawText.match(/(?<![A-Za-z0-9])(\d{6})(?![A-Za-z0-9])/);
-            if (sixDigitMatch && sixDigitMatch[1]) {
-                return sixDigitMatch[1];
-            }
-
-            // 3. Tìm chuỗi 4–8 chữ số (tránh năm dương lịch 4 chữ số)
-            const numericCandidates = [...rawText.matchAll(/(?<![A-Za-z0-9])(\d{4,8})(?![A-Za-z0-9])/g)]
-                .map(m => m[1])
-                .filter(num => !(num.length === 4 && Number(num) >= 2020 && Number(num) <= 2035));
-
-            if (numericCandidates.length > 0) {
-                return numericCandidates[0];
-            }
-
-            return '';
-        }
-
-        // Xử lý khi phát hiện mã OTP mới
-        function handleOtpDetected(otpCode, sourceLabel, subjectText = '') {
-            appState.latestOtp = otpCode;
-
-            dom.detectedOtpDisplay.textContent = otpCode;
-            dom.detectedOtpDisplay.className = 'font-mono text-4xl sm:text-5xl font-black tracking-[0.22em] text-emerald-300 select-all py-1';
-            dom.otpSourceInfo.textContent = sourceLabel;
-            dom.copyOtpBtn.disabled = false;
-
-            playGentleAlertSound();
-            triggerDesktopNotification(otpCode, sourceLabel);
-            showToast(`Đã bắt được mã OTP: ${otpCode}`, 'success');
-
-            if (appState.autoSendWebhook && appState.webhookUrl) {
-                const uniqueKey = `${appState.email}|${otpCode}|${subjectText}`;
-                if (!appState.sentWebhookOtps.has(uniqueKey)) {
-                    appState.sentWebhookOtps.add(uniqueKey);
-                    sendOtpToDiscordWebhook(otpCode, sourceLabel, subjectText);
-                }
-            }
-        }
-
-        // Xử lý nội dung dán thủ công
-        function extractOtpFromManualInput() {
-            const text = dom.manualEmailInput.value.trim();
-            if (!text) {
-                showToast('Vui lòng dán nội dung email cần kiểm tra trước', 'info');
-                return;
-            }
-
-            const otp = findOtpInText(text);
-            if (!otp) {
-                showToast('Không tìm thấy mã OTP (4–8 ký tự) trong nội dung đã dán', 'info');
-                return;
-            }
-
-            appState.latestOtp = otp;
-            dom.detectedOtpDisplay.textContent = otp;
-            dom.detectedOtpDisplay.className = 'font-mono text-4xl sm:text-5xl font-black tracking-[0.22em] text-emerald-300 select-all py-1';
-            dom.otpSourceInfo.textContent = 'Tách thủ công từ nội dung dán';
-            dom.copyOtpBtn.disabled = false;
-
-            playGentleAlertSound();
-            showToast(`Đã tách được mã OTP: ${otp}`, 'success');
-
-            if (appState.autoSendWebhook && appState.webhookUrl) {
-                sendOtpToDiscordWebhook(otp, 'Tách thủ công từ nội dung dán', 'Nội dung email thủ công');
-            }
-        }
-
-        function clearManualInput() {
-            dom.manualEmailInput.value = '';
-        }
-
-        // Lưu & gửi Discord Webhook
-        function saveWebhookSettings() {
-            appState.webhookUrl = dom.discordWebhookInput.value.trim();
-            localStorage.setItem('vmos_discord_webhook', appState.webhookUrl);
-        }
-
-        function toggleAutoSendWebhook() {
-            appState.autoSendWebhook = dom.autoSendWebhookCheckbox.checked;
-            localStorage.setItem('vmos_auto_send_webhook', String(appState.autoSendWebhook));
-
-            if (appState.autoSendWebhook && !appState.webhookUrl) {
-                showToast('Hãy nhập URL Discord Webhook để tự động gửi khi có OTP', 'info');
-            } else if (appState.autoSendWebhook) {
-                showToast('Đã bật tự động gửi OTP về Discord Webhook', 'success');
-            } else {
-                showToast('Đã tắt tự động gửi OTP về Discord Webhook', 'info');
-            }
-        }
-
-        async function sendOtpToDiscordWebhook(otpCode, sourceLabel, subjectText) {
-            if (!appState.webhookUrl) return false;
-            try {
-                const resp = await fetch(appState.webhookUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        username: 'VMOS OTP Auto-Receiver',
-                        embeds: [{
-                            title: `Mã OTP VMOS: ${otpCode}`,
-                            color: 0x10b981,
-                            fields: [
-                                { name: 'Email', value: `\`${appState.email || 'Chưa rõ'}\``, inline: true },
-                                { name: 'Nguồn', value: sourceLabel || 'Auto Check', inline: true },
-                                ...(subjectText ? [{ name: 'Tiêu đề', value: subjectText.slice(0, 180), inline: false }] : [])
-                            ],
-                            timestamp: new Date().toISOString()
-                        }]
-                    })
-                });
-                if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-                showToast(`Đã gửi OTP ${otpCode} về Discord`, 'success');
-                return true;
-            } catch (err) {
-                showToast('Không gửi được tới Discord Webhook (kiểm tra lại URL)', 'info');
-                return false;
-            }
-        }
-
-        async function sendTestWebhook() {
-            const url = dom.discordWebhookInput.value.trim();
-            if (!url) {
-                showToast('Vui lòng nhập URL Discord Webhook trước khi test gửi', 'info');
-                return;
-            }
-            appState.webhookUrl = url;
-            localStorage.setItem('vmos_discord_webhook', url);
-
-            const sampleOtp = appState.latestOtp || '684215';
-            const ok = await sendOtpToDiscordWebhook(sampleOtp, 'Tin nhắn kiểm tra kết nối', 'Test Discord Webhook');
-            if (ok) {
-                showToast('Gửi thử Discord Webhook thành công!', 'success');
-            }
-        }
-
-        // Âm thanh nhẹ nhàng bằng Web Audio API & Browser Notification
-        function playGentleAlertSound() {
-            try {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                if (!AudioCtx) return;
-                if (!appState.audioContext) {
-                    appState.audioContext = new AudioCtx();
-                }
-                if (appState.audioContext.state === 'suspended') {
-                    appState.audioContext.resume();
-                }
-
-                const now = appState.audioContext.currentTime;
-                const osc = appState.audioContext.createOscillator();
-                const gain = appState.audioContext.createGain();
-
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(880, now);
-                osc.frequency.exponentialRampToValueAtTime(1174.66, now + 0.14);
-
-                gain.gain.setValueAtTime(0.001, now);
-                gain.gain.linearRampToValueAtTime(0.12, now + 0.03);
-                gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.36);
-
-                osc.connect(gain);
-                gain.connect(appState.audioContext.destination);
-
-                osc.start(now);
-                osc.stop(now + 0.38);
-            } catch (err) {
-                // Bỏ qua nếu trình duyệt chưa cho phép phát âm thanh tự động
-            }
-        }
-
-        function enableAlertsAndTestSound() {
-            playGentleAlertSound();
-            if ('Notification' in window) {
-                if (Notification.permission === 'granted') {
-                    showToast('Chuông báo & thông báo trình duyệt đã sẵn sàng', 'success');
-                } else if (Notification.permission !== 'denied') {
-                    Notification.requestPermission().then(permission => {
-                        if (permission === 'granted') {
-                            showToast('Đã cấp quyền thông báo trình duyệt!', 'success');
-                        } else {
-                            showToast('Đã phát âm thanh thông báo mẫu', 'info');
-                        }
-                    });
-                } else {
-                    showToast('Đã phát âm thanh thông báo mẫu', 'info');
-                }
-            } else {
-                showToast('Đã phát âm thanh thông báo mẫu', 'info');
-            }
-        }
-
-        function triggerDesktopNotification(otpCode, sourceLabel) {
-            if ('Notification' in window && Notification.permission === 'granted') {
-                try {
-                    new Notification(`Mã OTP: ${otpCode}`, {
-                        body: `${sourceLabel} • Email: ${appState.email}`
-                    });
-                } catch (err) {
-                    // Bỏ qua lỗi thông báo trên một số trình duyệt
-                }
-            }
-        }
-
-        // Hiển thị danh sách thư & modal chi tiết
-        function renderInboxList() {
-            dom.inboxTotalCount.textContent = String(appState.messages.length);
-
-            if (appState.messages.length === 0) {
-                dom.inboxContainer.innerHTML = `
-                    <div class="border border-dashed border-emerald-900/60 rounded-2xl p-6 text-center space-y-1.5">
-                        <p class="text-xs sm:text-sm font-semibold text-emerald-200/80">Chưa có thư mới</p>
-                        <p class="text-xs text-slate-400">
-                            Dùng email ở trên để đăng ký trên VMOS Cloud, hệ thống sẽ tự động quét thư mỗi 4 giây.
-                        </p>
-                    </div>
-                `;
-                return;
-            }
-
-            dom.inboxContainer.innerHTML = appState.messages.map((msg, idx) => {
-                const otpInMsg = findOtpInText(`${msg.subject}\n${msg.body}`);
-                return `
-                    <div onclick="openMessageModal(${idx})"
-                         class="bg-[#061016]/90 hover:bg-[#0b1b24] border border-emerald-900/45 hover:border-emerald-500/40 rounded-2xl p-3.5 transition-all cursor-pointer flex items-start justify-between gap-3">
-                        <div class="min-w-0 space-y-1">
-                            <div class="flex items-center gap-2">
-                                <span class="text-xs font-bold text-emerald-300 truncate">${escapeHtml(msg.from)}</span>
-                                <span class="text-[11px] font-mono text-slate-500 shrink-0">${escapeHtml(msg.time)}</span>
-                            </div>
-                            <div class="text-xs sm:text-sm font-bold text-white truncate">${escapeHtml(msg.subject)}</div>
-                            <div class="text-xs text-slate-400 line-clamp-1">${escapeHtml(msg.body)}</div>
-                        </div>
-                        ${otpInMsg ? `
-                            <span class="shrink-0 px-2.5 py-1 rounded-xl bg-emerald-500/15 border border-emerald-400/40 font-mono text-xs font-extrabold text-emerald-300">
-                                ${escapeHtml(otpInMsg)}
-                            </span>
-                        ` : ''}
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function openMessageModal(index) {
-            const msg = appState.messages[index];
-            if (!msg) return;
-            dom.modalMsgSubject.textContent = msg.subject;
-            dom.modalMsgMeta.textContent = `Từ: ${msg.from} • ${msg.time}`;
-            dom.modalMsgBody.textContent = msg.body || '(Không có nội dung văn bản)';
-            dom.messageModal.classList.remove('hidden');
-        }
-
-        function closeMessageModal() {
-            dom.messageModal.classList.add('hidden');
-        }
-
-        function escapeHtml(text) {
-            return String(text || '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
-        }
-
-        // Sao chép email & OTP với phản hồi trực quan
-        function copyCurrentEmail() {
-            if (!appState.email) return;
-            copyToClipboard(appState.email, () => {
-                dom.copyEmailLabel.textContent = 'Đã sao chép';
-                dom.copyEmailIcon.setAttribute('data-lucide', 'check');
-                lucide.createIcons();
-                showToast(`Đã sao chép: ${appState.email}`, 'success');
-
-                setTimeout(() => {
-                    dom.copyEmailLabel.textContent = 'Sao chép Email';
-                    dom.copyEmailIcon.setAttribute('data-lucide', 'copy');
-                    lucide.createIcons();
-                }, 1800);
-            });
-        }
-
-        function copyDetectedOtp() {
-            if (!appState.latestOtp) return;
-            copyToClipboard(appState.latestOtp, () => {
-                showToast(`Đã sao chép mã OTP: ${appState.latestOtp}`, 'success');
-            });
-        }
-
-        function copyToClipboard(text, onSuccess) {
-            if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(text).then(onSuccess).catch(() => fallbackCopy(text, onSuccess));
-            } else {
-                fallbackCopy(text, onSuccess);
-            }
-        }
-
-        function fallbackCopy(text, onSuccess) {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.left = '-9999px';
-            document.body.appendChild(ta);
-            ta.select();
-            try {
-                document.execCommand('copy');
-                if (onSuccess) onSuccess();
-            } catch (err) {
-                showToast('Không thể sao chép trên trình duyệt này', 'info');
-            } finally {
-                document.body.removeChild(ta);
-            }
-        }
-
-        // Hiển thị toast thông báo gọn nhẹ
-        function showToast(message, type = 'info') {
-            const toast = document.createElement('div');
-            const styleClass = type === 'success'
-                ? 'bg-emerald-950/95 border-emerald-400/70 text-emerald-100'
-                : 'bg-[#091820]/95 border-teal-500/50 text-slate-100';
-
-            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl backdrop-blur-md text-xs font-bold transition-all duration-300 ${styleClass}`;
-            toast.textContent = message;
-
-            dom.toastArea.appendChild(toast);
-            setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-2');
-                setTimeout(() => toast.remove(), 250);
-            }, 2800);
-        }
-
-        // Khởi động ứng dụng khi trang tải xong
-        window.addEventListener('DOMContentLoaded', () => {
-            dom.quickDomainSelect.value = appState.quickDomain;
-            dom.discordWebhookInput.value = appState.webhookUrl;
-            dom.autoSendWebhookCheckbox.checked = appState.autoSendWebhook;
-
-            generateFreshEmail(false);
-            startPollingLoop();
+      }
+
+      function speedToGaugePercent(mbps) {
+        if (!Number.isFinite(mbps) || mbps <= 0) return 0;
+        if (mbps <= 10) return (mbps / 10) * 20;
+        if (mbps <= 50) return 20 + ((mbps - 10) / 40) * 25;
+        if (mbps <= 150) return 45 + ((mbps - 50) / 100) * 25;
+        if (mbps <= 500) return 70 + ((mbps - 150) / 350) * 20;
+        return Math.min(100, 90 + ((mbps - 500) / 500) * 10);
+      }
+
+      function setGauge(value, unit, phaseText, percentOverride = null) {
+        const formatted = typeof value === "number" && Number.isFinite(value)
+          ? value.toFixed(value >= 100 ? 1 : 2)
+          : String(value);
+        el.liveSpeed.textContent = formatted;
+        el.liveUnit.textContent = unit;
+        el.phaseLabel.textContent = phaseText;
+
+        const pct = percentOverride !== null
+          ? Math.max(0, Math.min(100, percentOverride))
+          : speedToGaugePercent(Number(value));
+        el.gaugeProgress.style.strokeDashoffset = String(100 - pct);
+      }
+
+      function setStatus(message, isError = false) {
+        el.statusText.textContent = message;
+        el.statusText.classList.toggle("error", isError);
+      }
+
+      function setActiveBox(activeBox) {
+        [el.boxPing, el.boxJitter, el.boxDown, el.boxUp].forEach((box) => {
+          box.classList.toggle("active", box === activeBox);
         });
-    </script>
+      }
+
+      function createAbortController() {
+        const ctrl = new AbortController();
+        state.abortControllers.add(ctrl);
+        return ctrl;
+      }
+
+      function releaseAbortController(ctrl) {
+        state.abortControllers.delete(ctrl);
+      }
+
+      function addSafeTimeout(fn, delayMs) {
+        const id = setTimeout(() => {
+          state.activeTimers.delete(id);
+          fn();
+        }, delayMs);
+        state.activeTimers.add(id);
+        return id;
+      }
+
+      function clearSafeTimeout(id) {
+        clearTimeout(id);
+        state.activeTimers.delete(id);
+      }
+
+      function cleanupActiveTasks() {
+        for (const ctrl of state.abortControllers) {
+          try {
+            ctrl.abort();
+          } catch (_) {}
+        }
+        state.abortControllers.clear();
+
+        for (const xhr of state.activeXhrs) {
+          try {
+            xhr.abort();
+          } catch (_) {}
+        }
+        state.activeXhrs.clear();
+
+        for (const id of state.activeTimers) {
+          clearTimeout(id);
+        }
+        state.activeTimers.clear();
+      }
+
+      function getServerConfig() {
+        const mode = el.serverSelect.value;
+        if (mode === "cloudflare") {
+          return {
+            id: "cloudflare",
+            name: "Cloudflare Global",
+            pingUrl: () => "https://speed.cloudflare.com/__down?bytes=0&t=" + Date.now() + "_" + Math.random().toString(36).slice(2),
+            downloadUrl: (idx) => "https://speed.cloudflare.com/__down?bytes=25000000&t=" + Date.now() + "_" + idx,
+            uploadUrl: "https://speed.cloudflare.com/__up",
+            supportsUpload: true,
+            streams: 3
+          };
+        }
+
+        if (mode === "jsdelivr") {
+          return {
+            id: "jsdelivr",
+            name: "jsDelivr CDN",
+            pingUrl: () => "https://cdn.jsdelivr.net/npm/jquery@3.7.1/package.json",
+            downloadUrl: () => "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js",
+            uploadUrl: null,
+            supportsUpload: false,
+            streams: 3
+          };
+        }
+
+        const customUrl = el.customUrlInput.value.trim();
+        return {
+          id: "custom",
+          name: "URL tùy chỉnh",
+          pingUrl: () => customUrl,
+          downloadUrl: () => customUrl,
+          uploadUrl: null,
+          supportsUpload: false,
+          streams: 2
+        };
+      }
+
+      function validateCustomUrl(raw) {
+        try {
+          const parsed = new URL(raw);
+          return parsed.protocol === "http:" || parsed.protocol === "https:";
+        } catch (_) {
+          return false;
+        }
+      }
+
+      async function measurePingAndJitter(config) {
+        setActiveBox(el.boxPing);
+        setStatus("Đang đo độ trễ (Ping) và độ ổn định (Jitter)...");
+        const samples = [];
+
+        for (let i = 0; i < PING_ROUNDS; i++) {
+          if (!state.isRunning) break;
+
+          const ctrl = createAbortController();
+          const timeoutId = addSafeTimeout(() => ctrl.abort(), 4500);
+          const start = performance.now();
+
+          try {
+            const resp = await fetch(config.pingUrl(), {
+              method: "GET",
+              cache: "no-store",
+              signal: ctrl.signal
+            });
+            if (!resp.ok) {
+              throw new Error("HTTP " + resp.status);
+            }
+            await resp.arrayBuffer();
+            const rtt = performance.now() - start;
+            samples.push(rtt);
+
+            const effective = samples.length > 1 ? samples.slice(1) : samples;
+            const avg = effective.reduce((a, b) => a + b, 0) / effective.length;
+            setGauge(avg, "ms", "PING", Math.max(5, 100 - avg));
+          } catch (err) {
+            if (!state.isRunning) {
+              clearSafeTimeout(timeoutId);
+              releaseAbortController(ctrl);
+              throw new DOMException("Aborted", "AbortError");
+            }
+          } finally {
+            clearSafeTimeout(timeoutId);
+            releaseAbortController(ctrl);
+          }
+        }
+
+        if (samples.length === 0) {
+          throw new Error("Không thể kết nối tới máy chủ đo Ping (có thể bị chặn CORS hoặc mất mạng).");
+        }
+
+        const cleanSamples = samples.length > 2 ? samples.slice(1) : samples;
+        const avgPing = cleanSamples.reduce((a, b) => a + b, 0) / cleanSamples.length;
+
+        let jitter = 0;
+        if (cleanSamples.length > 1) {
+          let diffSum = 0;
+          for (let i = 1; i < cleanSamples.length; i++) {
+            diffSum += Math.abs(cleanSamples[i] - cleanSamples[i - 1]);
+          }
+          jitter = diffSum / (cleanSamples.length - 1);
+        }
+
+        el.pingVal.textContent = avgPing.toFixed(1);
+        el.boxJitter.classList.add("active");
+        el.jitterVal.textContent = jitter.toFixed(1);
+
+        return { ping: avgPing, jitter };
+      }
+
+      async function measureDownload(config) {
+        setActiveBox(el.boxDown);
+        setStatus("Đang đo tốc độ tải xuống (Download)...");
+        state.downloadSeries = [];
+
+        const startTime = performance.now();
+        let totalBytes = 0;
+        let firstByteTime = null;
+        let warmupBytes = null;
+        let warmupTime = null;
+        let ended = false;
+        let networkErrorCount = 0;
+        const snapshots = [];
+
+        const stopAllStreams = () => {
+          ended = true;
+          for (const ctrl of state.abortControllers) {
+            try {
+              ctrl.abort();
+            } catch (_) {}
+          }
+        };
+
+        const endTimer = addSafeTimeout(stopAllStreams, TEST_DURATION_MS);
+
+        const sampler = setInterval(() => {
+          if (!state.isRunning || ended) return;
+          const now = performance.now();
+          const elapsed = now - startTime;
+
+          snapshots.push({ t: now, bytes: totalBytes });
+          while (snapshots.length > 2 && now - snapshots[0].t > 1200) {
+            snapshots.shift();
+          }
+
+          if (elapsed >= WARMUP_MS && warmupBytes === null) {
+            warmupBytes = totalBytes;
+            warmupTime = now;
+          }
+
+          let instantMbps = 0;
+          if (snapshots.length >= 2) {
+            const first = snapshots[0];
+            const dt = now - first.t;
+            const db = totalBytes - first.bytes;
+            if (dt > 80) {
+              instantMbps = (db * 8) / (dt * 1000);
+            }
+          }
+
+          setGauge(instantMbps, "Mbps", "DOWNLOAD");
+          el.downVal.textContent = instantMbps.toFixed(2);
+          state.downloadSeries.push({ progress: Math.min(1, elapsed / TEST_DURATION_MS), mbps: instantMbps });
+          drawChart();
+        }, 120);
+
+        async function runStream(streamIndex) {
+          let round = 0;
+          while (state.isRunning && !ended) {
+            round++;
+            const ctrl = createAbortController();
+            try {
+              const resp = await fetch(config.downloadUrl(streamIndex + "_" + round), {
+                method: "GET",
+                cache: "no-store",
+                signal: ctrl.signal
+              });
+
+              if (!resp.ok || !resp.body) {
+                throw new Error("HTTP " + resp.status);
+              }
+
+              const reader = resp.body.getReader();
+              while (state.isRunning && !ended) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                if (value && value.byteLength) {
+                  if (firstByteTime === null) {
+                    firstByteTime = performance.now();
+                  }
+                  totalBytes += value.byteLength;
+                }
+              }
+            } catch (err) {
+              if (!state.isRunning || ended || (err && err.name === "AbortError")) {
+                break;
+              }
+              networkErrorCount++;
+              if (networkErrorCount >= 4) {
+                break;
+              }
+              await new Promise((r) => addSafeTimeout(r, 150));
+            } finally {
+              releaseAbortController(ctrl);
+            }
+          }
+        }
+
+        const workers = [];
+        for (let i = 0; i < config.streams; i++) {
+          workers.push(runStream(i));
+        }
+        await Promise.allSettled(workers);
+
+        clearInterval(sampler);
+        clearSafeTimeout(endTimer);
+
+        if (!state.isRunning) {
+          throw new DOMException("Aborted", "AbortError");
+        }
+
+        if (totalBytes <= 0) {
+          throw new Error("Không nhận được dữ liệu Download (máy chủ từ chối CORS hoặc lỗi mạng).");
+        }
+
+        const endTime = performance.now();
+        let finalMbps;
+        if (warmupBytes !== null && warmupTime !== null && endTime - warmupTime > 1000 && totalBytes > warmupBytes) {
+          finalMbps = ((totalBytes - warmupBytes) * 8) / ((endTime - warmupTime) * 1000);
+        } else {
+          const refTime = firstByteTime !== null ? firstByteTime : startTime;
+          finalMbps = (totalBytes * 8) / (Math.max(100, endTime - refTime) * 1000);
+        }
+
+        el.downVal.textContent = finalMbps.toFixed(2);
+        setGauge(finalMbps, "Mbps", "DOWNLOAD");
+        return finalMbps;
+      }
+
+      function createRandomPayload(sizeBytes) {
+        const buffer = new Uint8Array(sizeBytes);
+        const chunkSize = 65536;
+        const seed = new Uint8Array(chunkSize);
+        if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+          window.crypto.getRandomValues(seed);
+        } else {
+          for (let i = 0; i < chunkSize; i++) {
+            seed[i] = Math.floor(Math.random() * 256);
+          }
+        }
+        for (let offset = 0; offset < sizeBytes; offset += chunkSize) {
+          const len = Math.min(chunkSize, sizeBytes - offset);
+          buffer.set(seed.subarray(0, len), offset);
+        }
+        return new Blob([buffer], { type: "application/octet-stream" });
+      }
+
+      async function measureUpload(config) {
+        if (!config.supportsUpload || !config.uploadUrl) {
+          el.upVal.textContent = "N/A";
+          return null;
+        }
+
+        setActiveBox(el.boxUp);
+        setStatus("Đang đo tốc độ tải lên (Upload)...");
+        state.uploadSeries = [];
+
+        const payload = createRandomPayload(3 * 1024 * 1024);
+        const startTime = performance.now();
+        let totalUploaded = 0;
+        let warmupBytes = null;
+        let warmupTime = null;
+        let ended = false;
+        let errorCount = 0;
+        const snapshots = [];
+
+        const stopUploads = () => {
+          ended = true;
+          for (const xhr of state.activeXhrs) {
+            try {
+              xhr.abort();
+            } catch (_) {}
+          }
+        };
+
+        const endTimer = addSafeTimeout(stopUploads, TEST_DURATION_MS);
+
+        const sampler = setInterval(() => {
+          if (!state.isRunning || ended) return;
+          const now = performance.now();
+          const elapsed = now - startTime;
+
+          snapshots.push({ t: now, bytes: totalUploaded });
+          while (snapshots.length > 2 && now - snapshots[0].t > 1200) {
+            snapshots.shift();
+          }
+
+          if (elapsed >= WARMUP_MS && warmupBytes === null) {
+            warmupBytes = totalUploaded;
+            warmupTime = now;
+          }
+
+          let instantMbps = 0;
+          if (snapshots.length >= 2) {
+            const first = snapshots[0];
+            const dt = now - first.t;
+            const db = totalUploaded - first.bytes;
+            if (dt > 80) {
+              instantMbps = (db * 8) / (dt * 1000);
+            }
+          }
+
+          setGauge(instantMbps, "Mbps", "UPLOAD");
+          el.upVal.textContent = instantMbps.toFixed(2);
+          state.uploadSeries.push({ progress: Math.min(1, elapsed / TEST_DURATION_MS), mbps: instantMbps });
+          drawChart();
+        }, 120);
+
+        function sendOneUpload() {
+          return new Promise((resolve) => {
+            if (!state.isRunning || ended) {
+              resolve(false);
+              return;
+            }
+
+            const xhr = new XMLHttpRequest();
+            let lastLoaded = 0;
+            state.activeXhrs.add(xhr);
+
+            xhr.upload.onprogress = (evt) => {
+              if (!state.isRunning || ended) return;
+              if (evt.loaded > lastLoaded) {
+                totalUploaded += evt.loaded - lastLoaded;
+                lastLoaded = evt.loaded;
+              }
+            };
+
+            const finish = (ok) => {
+              state.activeXhrs.delete(xhr);
+              resolve(ok);
+            };
+
+            xhr.onload = () => finish(xhr.status >= 200 && xhr.status < 400);
+            xhr.onerror = () => finish(false);
+            xhr.onabort = () => finish(false);
+            xhr.ontimeout = () => finish(false);
+
+            xhr.open("POST", config.uploadUrl + "?t=" + Date.now(), true);
+            xhr.timeout = TEST_DURATION_MS + 1000;
+            xhr.send(payload);
+          });
+        }
+
+        async function runUploadWorker() {
+          while (state.isRunning && !ended) {
+            const ok = await sendOneUpload();
+            if (!ok) {
+              if (!state.isRunning || ended) break;
+              errorCount++;
+              if (errorCount >= 3) break;
+              await new Promise((r) => addSafeTimeout(r, 150));
+            }
+          }
+        }
+
+        await Promise.allSettled([runUploadWorker(), runUploadWorker()]);
+
+        clearInterval(sampler);
+        clearSafeTimeout(endTimer);
+
+        if (!state.isRunning) {
+          throw new DOMException("Aborted", "AbortError");
+        }
+
+        if (totalUploaded <= 0) {
+          el.upVal.textContent = "Lỗi";
+          return null;
+        }
+
+        const endTime = performance.now();
+        let finalMbps;
+        if (warmupBytes !== null && warmupTime !== null && endTime - warmupTime > 1000 && totalUploaded > warmupBytes) {
+          finalMbps = ((totalUploaded - warmupBytes) * 8) / ((endTime - warmupTime) * 1000);
+        } else {
+          finalMbps = (totalUploaded * 8) / (Math.max(150, endTime - startTime) * 1000);
+        }
+
+        el.upVal.textContent = finalMbps.toFixed(2);
+        setGauge(finalMbps, "Mbps", "UPLOAD");
+        return finalMbps;
+      }
+
+      function setPill(element, text, level) {
+        element.textContent = text;
+        element.className = "pill" + (level ? " " + level : "");
+      }
+
+      function updateQualityAssessment(ping, down, up) {
+        if (down >= 25) setPill(el.q4k, "Mượt mà", "good");
+        else if (down >= 15) setPill(el.q4k, "Đủ dùng", "warn");
+        else setPill(el.q4k, "Chậm", "bad");
+
+        if (ping <= 40 && down >= 10) setPill(el.qGame, "Tuyệt vời", "good");
+        else if (ping <= 85 && down >= 5) setPill(el.qGame, "Chơi được", "warn");
+        else setPill(el.qGame, "Ping cao", "bad");
+
+        const effectiveUp = up !== null ? up : down * 0.5;
+        if (down >= 10 && effectiveUp >= 5 && ping <= 80) setPill(el.qCall, "Ổn định", "good");
+        else if (down >= 3 && effectiveUp >= 1.5) setPill(el.qCall, "Trung bình", "warn");
+        else setPill(el.qCall, "Dễ giật", "bad");
+
+        if (down >= 100) setPill(el.qFile, "Siêu nhanh", "good");
+        else if (down >= 25) setPill(el.qFile, "Khá nhanh", "warn");
+        else setPill(el.qFile, "Hơi lâu", "bad");
+      }
+
+      function drawChart() {
+        const canvas = el.speedChart;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.floor(rect.width * dpr);
+        const h = Math.floor(rect.height * dpr);
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+
+        const ctx = canvas.getContext("2d");
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        const width = rect.width;
+        const height = rect.height;
+        const padLeft = 38;
+        const padRight = 10;
+        const padTop = 12;
+        const padBottom = 18;
+        const plotW = Math.max(10, width - padLeft - padRight);
+        const plotH = Math.max(10, height - padTop - padBottom);
+
+        ctx.clearRect(0, 0, width, height);
+
+        const allVals = [
+          ...state.downloadSeries.map((p) => p.mbps),
+          ...state.uploadSeries.map((p) => p.mbps)
+        ];
+        const rawMax = allVals.length > 0 ? Math.max(...allVals) : 10;
+        const maxVal = Math.max(10, Math.ceil(rawMax * 1.18 / 10) * 10);
+
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "11px system-ui, sans-serif";
+        ctx.lineWidth = 1;
+
+        for (let i = 0; i <= 4; i++) {
+          const ratio = i / 4;
+          const y = padTop + plotH - ratio * plotH;
+          ctx.beginPath();
+          ctx.moveTo(padLeft, y);
+          ctx.lineTo(width - padRight, y);
+          ctx.stroke();
+
+          const labelVal = Math.round(maxVal * ratio);
+          ctx.fillText(String(labelVal), 4, y + 4);
+        }
+
+        function drawSeries(series, strokeColor, fillColor) {
+          if (series.length < 2) return;
+          ctx.beginPath();
+          series.forEach((pt, idx) => {
+            const x = padLeft + pt.progress * plotW;
+            const y = padTop + plotH - Math.min(1, pt.mbps / maxVal) * plotH;
+            if (idx === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+          ctx.strokeStyle = strokeColor;
+          ctx.lineWidth = 2.4;
+          ctx.lineJoin = "round";
+          ctx.stroke();
+
+          const last = series[series.length - 1];
+          const first = series[0];
+          ctx.lineTo(padLeft + last.progress * plotW, padTop + plotH);
+          ctx.lineTo(padLeft + first.progress * plotW, padTop + plotH);
+          ctx.closePath();
+          ctx.fillStyle = fillColor;
+          ctx.fill();
+        }
+
+        drawSeries(state.downloadSeries, "#22d3ee", "rgba(34, 211, 238, 0.14)");
+        drawSeries(state.uploadSeries, "#f472b6", "rgba(244, 114, 182, 0.14)");
+        ctx.restore();
+      }
+
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const list = raw ? JSON.parse(raw) : [];
+          return Array.isArray(list) ? list : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveHistory(entry) {
+        try {
+          const list = loadHistory();
+          list.unshift(entry);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 10)));
+        } catch (_) {}
+      }
+
+      function renderHistory() {
+        const list = loadHistory();
+        el.historyBody.textContent = "";
+
+        if (list.length === 0) {
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 6;
+          td.className = "empty-row";
+          td.textContent = "Chưa có dữ liệu đo nào.";
+          tr.appendChild(td);
+          el.historyBody.appendChild(tr);
+          return;
+        }
+
+        list.forEach((item) => {
+          const tr = document.createElement("tr");
+          const cols = [
+            item.time,
+            item.server,
+            item.ping + " ms",
+            item.jitter + " ms",
+            item.download + " Mbps",
+            item.upload === null ? "N/A" : item.upload + " Mbps"
+          ];
+          cols.forEach((txt) => {
+            const td = document.createElement("td");
+            td.textContent = String(txt);
+            tr.appendChild(td);
+          });
+          el.historyBody.appendChild(tr);
+        });
+      }
+
+      function resetUIForRun() {
+        el.pingVal.textContent = "--";
+        el.jitterVal.textContent = "--";
+        el.downVal.textContent = "--";
+        el.upVal.textContent = "--";
+        state.downloadSeries = [];
+        state.uploadSeries = [];
+        drawChart();
+        setGauge(0, "Mbps", "CHUẨN BỊ", 0);
+        setPill(el.q4k, "Đang đo", "");
+        setPill(el.qGame, "Đang đo", "");
+        setPill(el.qCall, "Đang đo", "");
+        setPill(el.qFile, "Đang đo", "");
+      }
+
+      function setRunningState(running) {
+        state.isRunning = running;
+        el.serverSelect.disabled = running;
+        el.customUrlInput.disabled = running;
+        el.toggleBtn.textContent = running ? "Dừng đo" : "Bắt đầu đo";
+        el.toggleBtn.classList.toggle("stop", running);
+      }
+
+      function stopTest(reasonText = "Đã hủy quá trình đo.") {
+        state.isRunning = false;
+        cleanupActiveTasks();
+        setRunningState(false);
+        setActiveBox(null);
+        setGauge(0, "Mbps", "ĐÃ DỪNG", 0);
+        setStatus(reasonText, false);
+      }
+
+      async function startTest() {
+        if (!navigator.onLine) {
+          setStatus("Thiết bị đang ngoại tuyến. Vui lòng kiểm tra Wi-Fi hoặc dây mạng.", true);
+          return;
+        }
+
+        const config = getServerConfig();
+        if (config.id === "custom" && !validateCustomUrl(el.customUrlInput.value.trim())) {
+          setStatus("Vui lòng nhập URL hợp lệ bắt đầu bằng http:// hoặc https://", true);
+          return;
+        }
+
+        setRunningState(true);
+        resetUIForRun();
+
+        try {
+          const { ping, jitter } = await measurePingAndJitter(config);
+          if (!state.isRunning) return;
+
+          const downMbps = await measureDownload(config);
+          if (!state.isRunning) return;
+
+          const upMbps = await measureUpload(config);
+          if (!state.isRunning) return;
+
+          setActiveBox(null);
+          setGauge(downMbps, "Mbps", "HOÀN TẤT");
+          updateQualityAssessment(ping, downMbps, upMbps);
+
+          const statusMsg = upMbps === null && config.supportsUpload
+            ? "Đo xong Ping & Download (Upload bị chặn hoặc lỗi kết nối)."
+            : "Hoàn tất kiểm tra tốc độ mạng!";
+          setStatus(statusMsg, false);
+
+          const nowStr = new Date().toLocaleString("vi-VN", {
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            day: "2-digit",
+            month: "2-digit"
+          });
+
+          saveHistory({
+            time: nowStr,
+            server: config.name,
+            ping: ping.toFixed(1),
+            jitter: jitter.toFixed(1),
+            download: downMbps.toFixed(2),
+            upload: upMbps !== null ? upMbps.toFixed(2) : null
+          });
+          renderHistory();
+        } catch (err) {
+          if (err && err.name === "AbortError") {
+            return;
+          }
+          setActiveBox(null);
+          setGauge(0, "Mbps", "LỖI", 0);
+          setStatus(err && err.message ? err.message : "Đã xảy ra lỗi khi đo tốc độ.", true);
+        } finally {
+          cleanupActiveTasks();
+          setRunningState(false);
+        }
+      }
+
+      el.serverSelect.addEventListener("change", () => {
+        el.customUrlWrap.classList.toggle("visible", el.serverSelect.value === "custom");
+      });
+
+      el.toggleBtn.addEventListener("click", () => {
+        if (state.isRunning) {
+          stopTest();
+        } else {
+          startTest();
+        }
+      });
+
+      el.clearHistoryBtn.addEventListener("click", () => {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (_) {}
+        renderHistory();
+      });
+
+      window.addEventListener("online", updateNetworkBadge);
+      window.addEventListener("offline", updateNetworkBadge);
+      window.addEventListener("resize", drawChart);
+
+      updateNetworkBadge();
+      renderHistory();
+      drawChart();
+    })();
+  </script>
 </body>
 </html>
